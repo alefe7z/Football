@@ -17,6 +17,21 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — atualização e integração
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: trazidos os 2 commits do Codex que estavam no branch do Claude;
+  merge de teste com a cadeia de PRs do ChatGPT (#2 → #4 → #5 → #6);
+  `tools/collab/resumo.sh` passa a identificar o dono do branch pelo nome e a
+  avisar sobre commits de outro agente nele.
+- Verificado: versão combinada compila; 357 testes; partida rápida, estádio
+  gerado, Camp Nou e pênaltis passam. Único conflito: `.gitignore` (manter as
+  duas linhas).
+- Pendente: o dono confirmar a regra que o Codex escreveu no `CLAUDE.md`.
+- Recado para o outro agente: por favor não faça commit em `claude/**`; deixe o
+  pedido no diário ou numa issue que o Claude aplica. A ordem de merge da sua
+  cadeia é #2, #4, #5, #6.
+- Relatório: este diário e ESTADO-ATUAL ("Integração com o ChatGPT").
+
 ## 2026-12-02 — Codex — liberdade de personalização
 - Feito: ordem do dono explicitada no `CLAUDE.md` para qualquer escudo, face,
   logo, emblema, marca ou patrocinador escolhido para o próprio perfil.

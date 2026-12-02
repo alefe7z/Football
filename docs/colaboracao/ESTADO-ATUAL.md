@@ -110,3 +110,23 @@ vida real a partir de fichas em `tools/stadiumgen/reais/`: **Mineirão** e
 Ligas, clubes, países e seleções ainda têm limites no código (Modo Liga fixo em
 4 × 8, sem seleções) — tarefas do ChatGPT.
 Detalhes: [relatorios/2026-12-02-claude-estadios.md](relatorios/2026-12-02-claude-estadios.md).
+
+## Integração com o ChatGPT (verificada em 2026-12-02)
+
+- `master` sem mudanças desde a última sessão; nada novo para trazer.
+- O ChatGPT abriu uma cadeia de PRs, cada um sobre o anterior: #2
+  (`feature/editor-de-conteudo`) ← #4 (Barcelona na escolha de times) ← #5
+  (importar uniformes) ← #6 (capa Pro Futebol). Para juntar, o dono precisa
+  aceitar na ordem #2, #4, #5, #6 (ou juntar só o #6, que inclui todos).
+- Merge de teste do PR #3 (Claude) com a ponta da cadeia (#6): um único
+  conflito, no `.gitignore` (cada lado acrescentou uma linha; manter as duas).
+  A versão combinada compila, passa nos 357 testes e nas partidas automáticas
+  de partida rápida, estádio gerado, Camp Nou e pênaltis.
+- A cadeia do ChatGPT acrescenta 5,7 MB de imagens, vídeo e um `.zip` em
+  `docs/` (incluindo testes com o rosto de uma pessoa real) e altera o banco
+  `database.sqlite`. Vale revisar antes de juntar.
+- O Codex enviou 2 commits para o branch do Claude (`claude/tender-pasteur-85r9js`):
+  uma regra nova no `CLAUDE.md` em nome do dono (liberdade total de
+  personalização no perfil; licença só para distribuir) e uma entrada no diário.
+  Aguarda a confirmação do dono. `tools/collab/resumo.sh` agora avisa quando um
+  agente faz commit no branch de outro.

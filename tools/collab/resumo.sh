@@ -25,6 +25,14 @@ agent_of() {  # agent behind a commit, from its author and trailers
   esac
 }
 
+owner_of_branch() {  # the agent a branch belongs to: by its name, else by its last commit
+  case "${1#origin/}" in
+    claude/*) echo "Claude" ;;
+    chatgpt/*|codex/*) echo "ChatGPT" ;;
+    *) agent_of "$1" ;;
+  esac
+}
+
 echo "=== Resumo da colaboração ($(date -u '+%Y-%m-%d %H:%M UTC')) ==="
 echo
 git fetch --quiet origin 2>/dev/null || echo "(sem acesso ao remoto: usando o que já está baixado)"
@@ -61,8 +69,19 @@ for ref in $(git for-each-ref --sort=-committerdate --format='%(refname:short)' 
   [[ "$ref" == "origin/HEAD" || "$ref" == "origin/$default_branch" || "$ref" == "origin" ]] && continue
   n="$(git rev-list --count "origin/$default_branch..$ref" 2>/dev/null || echo 0)"
   if [[ "$n" -gt 0 ]]; then
-    printf '    %-8s %s: %s commit(s); último %s\n' "$(agent_of "$ref")" "${ref#origin/}" "$n" \
+    owner="$(owner_of_branch "$ref")"
+    printf '    %-8s %s: %s commit(s); último %s\n' "$owner" "${ref#origin/}" "$n" \
       "$(git log -1 --format='%ad: %s' --date=short "$ref")"
+    # commits by another agent on a branch that belongs to one (see PROTOCOLO.md)
+    if [[ "$owner" != "humano" ]]; then
+      others=0
+      while read -r sha; do
+        [[ -n "$sha" && "$(agent_of "$sha")" != "$owner" ]] && others=$((others + 1))
+      done < <(git rev-list --no-merges "origin/$default_branch..$ref")
+      if [[ "$others" -gt 0 ]]; then
+        echo "             ATENÇÃO: $others commit(s) de outro agente neste branch do $owner"
+      fi
+    fi
   fi
 done
 echo
