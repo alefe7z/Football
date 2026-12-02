@@ -1204,6 +1204,28 @@ void Match::Process() {
 
     // check for goals
 
+    // Automated runs only (menu_smoke_force_goal_ms): CPU against CPU rarely
+    // scores, so this puts the ball in the away goal once, credited to the
+    // home side's nearest attacker, to exercise goal handling and celebrations.
+    {
+      const int forceGoalAt_ms = GetConfiguration()->GetInt("menu_smoke_force_goal_ms", 0);
+      if (forceGoalAt_ms > 0 && !forcedGoalDone && IsInPlay() && !IsInSetPiece() &&
+          actualTime_ms >= static_cast<unsigned long>(forceGoalAt_ms)) {
+        forcedGoalDone = true;
+        const float side = static_cast<float>(teams[1]->GetSide());
+        Player* scorer = AI_GetClosestPlayer(teams[0].get(), Vector3(pitchHalfW * side, 0, 0),
+                                             false, teams[0]->GetGoalie());
+        if (scorer) {
+          teams[0]->SetLastTouchPlayer(scorer, e_TouchType_Intentional_Kicked);
+          ball->SetPosition(Vector3((pitchHalfW + 1.0f) * side, 0.5f, 0.4f));
+          ball->SetMomentum(Vector3(side * 2.0f, 0, 0));
+          printf("[menu-smoke] Forced goal for %s by %s\n",
+                 teams[0]->GetTeamData()->GetName().c_str(),
+                 scorer->GetPlayerData()->GetLastName().c_str());
+        }
+      }
+    }
+
     bool t1goal = CheckForGoal(teams[0]->GetSide());
     bool t2goal = CheckForGoal(teams[1]->GetSide());
     if (t1goal)

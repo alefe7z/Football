@@ -459,6 +459,7 @@ protected:
   // std::vector<MissingAnim> missingAnims;
 
   float matchDifficulty;
+  bool forcedGoalDone = false;  // menu_smoke_force_goal_ms
 };
 
 #endif

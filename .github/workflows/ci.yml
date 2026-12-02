@@ -149,6 +149,14 @@ jobs:
             "[menu-smoke] Penalty shootout:" \
             "[menu-smoke] Full-match verification succeeded, quitting test run"
 
+      - name: Smoke test Goal Celebration (forced goal, converted animations load)
+        run: |
+          cd build
+          ../tests/run_menu_smoke.sh ./gameplayfootball "${GITHUB_WORKSPACE}/data/menu_smoke_celebration.config" 420 \
+            "[menu-smoke] Forced goal for" \
+            "celebrates: media/animations/celebration/happy_extreme/" \
+            "[menu-smoke] Full-match verification succeeded, quitting test run"
+
       - name: Smoke test Gamepad Controls (full match)
         run: |
           cd build

@@ -2113,6 +2113,17 @@ bool Humanoid::SelectAnim(const PlayerCommand& command, e_InterruptAnim localInt
       command.desiredFunctionType == e_FunctionType_Trip ||
       command.desiredFunctionType == e_FunctionType_Special) {
     selectedAnimID = *dataSet.begin();
+    // Special animations (celebrations) that match the same situation are
+    // interchangeable: pick one at random so added animations bring variety.
+    if (command.desiredFunctionType == e_FunctionType_Special && dataSet.size() > 1) {
+      const int pick = std::min(static_cast<int>(dataSet.size()) - 1,
+                                static_cast<int>(random(0.0f, static_cast<float>(dataSet.size()))));
+      selectedAnimID = dataSet.at(pick);
+    }
+    if (command.desiredFunctionType == e_FunctionType_Special &&
+        GetConfiguration()->GetBool("debug", false) && command.specialVar1 != 3)
+      printf("[anim] %s celebrates: %s\n", CastPlayer()->GetPlayerData()->GetLastName().c_str(),
+             anims->GetAnim(selectedAnimID)->GetName().c_str());
     Animation* nextAnim = anims->GetAnim(selectedAnimID);
     Vector3 desiredMovement = command.desiredDirection * command.desiredVelocityFloat;
     if (command.desiredDirection.coords[2] != 0.0f) {
