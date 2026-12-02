@@ -52,6 +52,41 @@ copie a pasta para `build/media/objects/stadiums/`. O estádio aparece em
 | `arena_central` | Arena Central | medium, verde |
 | `arena_azul` | Arena Azul | large, azul |
 | `colosso_do_norte` | Colosso do Norte | huge, amarelo |
+| `mineirao` | Mineirão | real: ~61 mil lugares, 243 × 199 m, 88 pórticos |
+
+## Estádios da vida real (formato oval)
+
+Estádios reais são descritos numa ficha JSON em `tools/stadiumgen/reais/`
+(planta em superelipse, anéis de arquibancada, camarotes, cobertura em anel,
+pórticos externos). O primeiro é o **Mineirão**:
+
+```bash
+python3 tools/stadiumgen/stadiumgen.py --id mineirao --spec tools/stadiumgen/reais/mineirao.json --force
+```
+
+Para outro estádio, copie `mineirao.json` e ajuste:
+
+| Campo | O que é |
+| --- | --- |
+| `plan.a`, `plan.b` | Semieixos da borda interna da arquibancada (m). O campo do jogo é 110 × 72 m. |
+| `plan.n_inner`, `plan.n_outer` | Forma: 2 = elipse; maior = mais retangular. Muda de dentro para fora. |
+| `plan.segments` | Quantas fatias em volta (o Mineirão tem 88, uma por pórtico). |
+| `tiers` | Anéis, de baixo para cima: `rows`, `depth` e `rise` de cada fileira (m), `front_wall`, `walkway` (corredor antes do anel) e `boxes_height` (faixa de camarotes). |
+| `roof` | `inner_offset`: onde a cobertura começa (m a partir da borda interna); `height`; `lights`. |
+| `portals` | Pilares externos: `count`, `width`, `radial` (m). |
+| `colors` | `wall`, `boxes`, `roof` (`#rrggbb`). |
+| `about`, `sources` | De onde vieram as medidas. |
+
+O gerador recusa números fora dos limites e plantas que cortariam o campo, e
+mostra lugares, tamanho, perímetro e altura para comparar com o estádio real.
+
+Ver o estádio sem abrir o jogo (Blender instalado):
+
+```bash
+blender -b -P tools/stadiumgen/preview.py -- data/media/objects/stadiums/mineirao/stadium.ase mineirao.png aerial
+```
+
+Vistas: `aerial`, `inside`, `side`.
 
 ## Estádio feito à mão (Blender etc.)
 

@@ -10,6 +10,7 @@ Examples:
   stadiumgen.py --id vila_do_povo --name "Vila do Povo" --preset small --color "#c81e1e"
   stadiumgen.py --id ao_acaso --name "Estádio da Sorte" --random --seed 42
   stadiumgen.py --id meu --name "Meu Estádio" --rows 18 --tiers 2 --sides NSEW --roof NS --lights
+  stadiumgen.py --id mineirao --spec tools/stadiumgen/reais/mineirao.json   (oval, real stadium)
 
 Parameters: rows per tier, tiers (1-3), which sides have stands (N, S = the
 long sides; E, W = behind the goals), closed corners, roof over which sides,
@@ -406,7 +407,8 @@ def main(argv=None):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--id", required=True, help="folder name: letters, digits, _ or -")
-    p.add_argument("--name", required=True, help="name shown in the game")
+    p.add_argument("--name", help="name shown in the game (required without --spec)")
+    p.add_argument("--spec", help="JSON description of an oval stadium, e.g. reais/mineirao.json")
     p.add_argument("--preset", choices=sorted(PRESETS), default="medium")
     p.add_argument("--rows", type=int, help="rows of seats per tier (4-40)")
     p.add_argument("--tiers", type=int, help="tiers of stands (1-3)")
@@ -420,6 +422,20 @@ def main(argv=None):
     p.add_argument("--out", default=os.path.join(root, "data/media/objects/stadiums"))
     p.add_argument("--force", action="store_true", help="replace an existing stadium")
     args = p.parse_args(argv)
+    if args.spec:
+        import bowl
+        try:
+            info = bowl.generate(args.out, args.id, bowl.load_spec(args.spec),
+                                 os.path.join(root, "data"), name=args.name, force=args.force)
+        except (ValueError, OSError) as e:
+            sys.exit(f"error: {e}")
+        print(f"wrote {info['folder']}: {info['name']}, about {info['capacity']:,} seats, "
+              f"{info['triangles']:,} triangles, {2 * info['outer'][0]:.0f} x "
+              f"{2 * info['outer'][1]:.0f} m, perimeter {info['perimeter']:.0f} m, "
+              f"roof at {info['height']:.1f} m")
+        return
+    if not args.name:
+        p.error("--name is required (or use --spec)")
 
     settings = dict(PRESETS[args.preset])
     color = args.color

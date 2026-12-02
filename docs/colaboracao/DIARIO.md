@@ -17,6 +17,19 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — Mineirão (estádio da vida real)
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: modo oval no gerador (`tools/stadiumgen/bowl.py`, ficha JSON por
+  estádio), Mineirão em `data/media/objects/stadiums/mineirao/` e
+  pré-visualização no Blender (`tools/stadiumgen/preview.py`).
+- Verificado: ~61 mil lugares (real ~62 mil), 88 pórticos, partida real e
+  smoke no estádio, 15 testes do gerador, ctest.
+- Pendente: fachada, telões, cores reais das cadeiras; outros estádios reais.
+- Recado para o outro agente: estádio real = ficha em
+  `tools/stadiumgen/reais/`. O id `mineirao` pode ser o estádio de clubes de
+  Belo Horizonte quando houver estádio por clube.
+- Relatório: relatorios/2026-12-02-claude-estadios.md (adendo)
+
 ## 2026-12-02 — Claude — estádios ilimitados
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: catálogo de estádios por pasta (`src/onthepitch/stadiumcatalog.hpp`,

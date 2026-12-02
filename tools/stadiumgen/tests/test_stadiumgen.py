@@ -162,5 +162,69 @@ class Stadiums(unittest.TestCase):
                          out[1].replace('"stadium.ase"', ""))
 
 
+class RealStadiums(unittest.TestCase):
+    """Oval stadiums from a JSON spec (bowl.py), e.g. reais/mineirao.json."""
+
+    SPEC = os.path.join(TOOL, "reais", "mineirao.json")
+
+    def setUp(self):
+        import bowl
+        self.bowl = bowl
+        self.spec = bowl.load_spec(self.SPEC)
+
+    def make(self, tmp, spec=None, stadium_id="m"):
+        return self.bowl.generate(tmp, stadium_id, spec or self.spec, os.path.join(ROOT, "data"))
+
+    def test_mineirao_matches_the_real_stadium(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            info = self.make(tmp)
+            self.assertEqual(info["name"], "Mineirão")
+            self.assertTrue(58000 <= info["capacity"] <= 66000, info["capacity"])  # ~62 mil
+            self.assertTrue(620 <= info["perimeter"] <= 760, info["perimeter"])    # 88 x 7,5 m + pórticos
+            self.assertGreater(info["outer"][0], info["outer"][1])                 # elipse
+            text = read(os.path.join(info["folder"], "stadium.ase"))
+        for obj in text.split("*GEOMOBJECT {")[1:]:
+            nv = int(re.search(r"\*MESH_NUMVERTEX (\d+)", obj).group(1))
+            nf = int(re.search(r"\*MESH_NUMFACES (\d+)", obj).group(1))
+            self.assertEqual(len(re.findall(r"\*MESH_VERTEX\s", obj)), nv)
+            self.assertEqual(len(re.findall(r"\*MESH_FACENORMAL", obj)), nf)
+
+    def test_stands_face_the_pitch_and_the_sky(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            info = self.make(tmp)
+            text = read(os.path.join(info["folder"], "stadium.ase"))
+        for name in ("crowd", "wall", "boxes"):
+            obj = [o for o in text.split("*GEOMOBJECT {")[1:] if f'*NODE_NAME "{name}"' in o][0]
+            verts = [tuple(map(float, v)) for v in
+                     re.findall(r"\*MESH_VERTEX\s+\d+\s+(\S+)\s+(\S+)\s+(\S+)", obj)]
+            faces = re.findall(r"A:\s+(\d+) B:\s+(\d+) C:\s+(\d+)", obj)
+            normals = re.findall(r"\*MESH_FACENORMAL \d+\s+(\S+)\s+(\S+)\s+(\S+)", obj)
+            for (a, b, c), n in zip(faces, normals):
+                p = [sum(verts[int(i)][k] for i in (a, b, c)) / 3 for k in range(3)]
+                n = list(map(float, n))
+                self.assertTrue(n[2] > 0.9 or n[0] * -p[0] + n[1] * -p[1] > 0, (name, p, n))
+
+    def test_bad_specs_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for change in ({"plan": {"a": 60, "b": 40, "n_inner": 2}},  # cuts the pitch
+                           {"plan": {"a": "76", "b": 54}},                # not a number
+                           {"plan": {"a": 1e9, "b": 54}},                 # out of range
+                           {"tiers": []},
+                           {"tiers": [{"rows": 1000}]},
+                           {"portals": {"count": 10 ** 6}}):
+                spec = dict(self.spec, **change)
+                with self.assertRaises(ValueError, msg=change):
+                    self.make(tmp, spec, "bad")
+            with open(os.path.join(tmp, "x.json"), "w") as f:
+                f.write("[1, 2]")
+            with self.assertRaises(ValueError):
+                self.bowl.load_spec(os.path.join(tmp, "x.json"))
+
+    def test_command_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            g.main(["--id", "mineirao", "--spec", self.SPEC, "--out", tmp])
+            self.assertEqual(read(os.path.join(tmp, "mineirao", "name.txt")).strip(), "Mineirão")
+
+
 if __name__ == "__main__":
     unittest.main()

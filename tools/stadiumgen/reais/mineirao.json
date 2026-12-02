@@ -1,0 +1,24 @@
+{
+  "shape": "bowl",
+  "name": "Mineirão",
+  "about": [
+    "Estádio Governador Magalhães Pinto, Belo Horizonte (1965; reformado em 2010-2013).",
+    "Planta elíptica cercada por 88 pórticos radiais de concreto aparente, com 7,5 m entre eles (perímetro externo ~660 m).",
+    "Dois anéis: ~23 mil lugares no inferior (novo, da reforma) e ~39 mil no superior (original). Total ~62 mil.",
+    "Faixa de camarotes entre os anéis; cobertura em anel com refletores na borda interna.",
+    "Medidas aproximadas (sem planta técnica): o campo do jogo é 110 x 72 m, um pouco maior que o real (105 x 68 m)."
+  ],
+  "sources": [
+    "https://pt.wikipedia.org/wiki/Est%C3%A1dio_Governador_Magalh%C3%A3es_Pinto",
+    "https://vitruvius.com.br/revistas/read/projetos/13.153/4888",
+    "https://www.goal.com/br/listas/estadio-mineirao-capacidade-maiores-publicos-curiosidades/blt6aaf3f72b28ecb92"
+  ],
+  "plan": {"a": 76, "b": 54, "n_inner": 3.2, "n_outer": 2.1, "segments": 88},
+  "tiers": [
+    {"rows": 24, "depth": 0.80, "rise": 0.36, "front_wall": 1.6},
+    {"rows": 33, "depth": 0.72, "rise": 0.46, "front_wall": 1.1, "walkway": 2.5, "boxes_height": 3.6}
+  ],
+  "roof": {"inner_offset": 10, "height": 3.5, "lights": true},
+  "portals": {"count": 88, "width": 1.0, "radial": 2.4},
+  "colors": {"wall": "#a7abb0", "boxes": "#2c3a47", "roof": "#eceff1"}
+}

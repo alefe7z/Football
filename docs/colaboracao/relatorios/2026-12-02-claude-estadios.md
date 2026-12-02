@@ -75,3 +75,28 @@ A interface para ligar clube a estádio está em
   próximo passo natural.
 - O jogo só procura estádios ao lado do executável (`media/`); não há pasta de
   usuário para mods.
+
+## Adendo: Mineirão (estádio da vida real)
+
+Pedido do dono: "teria como recriarmos um estádio da vida real". Escolhido o
+Mineirão, com o nome real.
+
+- O gerador ganhou o modo oval (`tools/stadiumgen/bowl.py`), descrito por uma
+  ficha JSON. A primeira ficha é `tools/stadiumgen/reais/mineirao.json`; outros
+  estádios reais são só fichas novas.
+- Medidas usadas: planta elíptica com 88 pórticos radiais e 7,5 m de vão entre
+  eles (Wikipédia); ~62 mil lugares, ~39 mil em cima e ~23 mil embaixo (GOAL);
+  reforma de 2010–2013 mantendo os pórticos, a laje da cobertura e o anel
+  superior (Vitruvius). Não há planta técnica pública: altura, inclinação e
+  distância do campo são estimadas.
+- Resultado: ~61 mil lugares, 243 × 199 m, perímetro externo de 702 m,
+  cobertura a 33,6 m, 23 mil triângulos (o estádio original tem ~13 mil
+  vértices). O `.ase` tem 11,6 MB, ~1 MB comprimido no git.
+- Verificado: partida real no Mineirão (capturas), smoke de partida rápida,
+  4 testes novos (medidas perto das reais, arquibancadas viradas para o campo,
+  fichas inválidas recusadas) e vistas renderizadas no Blender
+  (`tools/stadiumgen/preview.py`).
+- Limitações: sem fachada com rampas entre os pórticos, sem placares
+  eletrônicos, sem as cores reais das cadeiras (a torcida cobre tudo); o campo
+  do jogo é 110 × 72 m, maior que o real (105 × 68 m). Nome real para uso
+  pessoal; se o jogo for publicado, revisar se precisa de licença.
