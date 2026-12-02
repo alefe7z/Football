@@ -17,6 +17,16 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — cadeiras e letreiros do Camp Nou
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: `tools/stadiumgen/seats.py` (cadeiras coloridas, lugares vazios,
+  letreiros feitos de cadeiras); Camp Nou com grená/azul/grená, MÉS QUE UN CLUB
+  e FC BARCELONA; `preview.py` reescrito com texturas e vistas `east`/`west`.
+- Verificado: 23 testes do gerador, ctest, smoke, letreiro conferido no jogo.
+- Correção: a câmera do jogo fica no −y; cobertura do Camp Nou movida para lá.
+- Recado para o outro agente: nenhuma mudança em C++; só dados e ferramentas.
+- Relatório: relatorios/2026-12-02-claude-estadios.md (adendo)
+
 ## 2026-12-02 — Claude — Camp Nou (2012)
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: ficha `tools/stadiumgen/reais/camp_nou_2012.json`; cobertura parcial

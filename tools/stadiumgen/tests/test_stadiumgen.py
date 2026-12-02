@@ -242,7 +242,7 @@ class CampNou2012(unittest.TestCase):
         self.assertTrue(44 <= info["height"] <= 52, info["height"])              # ~48 m
         roof = [o for o in text.split("*GEOMOBJECT {")[1:] if '*NODE_NAME "roof"' in o][0]
         ys = [float(y) for y in re.findall(r"\*MESH_VERTEX\s+\d+\s+\S+\s+(\S+)", roof)]
-        self.assertGreater(min(ys), 0)  # only over the main stand (+y, the camera side)
+        self.assertLess(max(ys), 0)  # only over the main stand (-y, the game camera's side)
 
     def test_bad_sectors_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -250,6 +250,82 @@ class CampNou2012(unittest.TestCase):
                 spec = dict(self.spec, roof=dict(self.spec["roof"], sectors=sectors))
                 with self.assertRaises(ValueError, msg=sectors):
                     self.bowl.generate(tmp, "bad", spec, os.path.join(ROOT, "data"))
+
+
+class SeatsAndLettering(unittest.TestCase):
+    """seats.py: seat colours and lettering spelled with seats."""
+
+    def setUp(self):
+        import bowl
+        import seats
+        self.bowl, self.seats = bowl, seats
+        self.crowd = seats.read_png(os.path.join(ROOT, "data", g.CROWD))
+
+    def test_png_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = [[(x, y, 7, 255) for x in range(5)] for y in range(3)]
+            self.seats.write_png_rgba(os.path.join(tmp, "a.png"), rows)
+            self.assertEqual(self.seats.read_png(os.path.join(tmp, "a.png")), rows)
+        self.assertEqual((len(self.crowd), len(self.crowd[0])), (64, 256))
+
+    def test_seat_tiles_are_opaque_and_coloured(self):
+        import random
+        tile = self.seats.seat_tile(self.crowd, (0, 77, 152), 0.0, random.Random(1))
+        self.assertTrue(all(px[3] == 255 for row in tile for px in row))  # no sky showing through
+        blue = sum(1 for row in tile for px in row if px[2] > px[0] + 40)
+        self.assertGreater(blue, 0.8 * 64 * 256)  # empty stadium: seats everywhere
+        full = self.seats.seat_tile(self.crowd, (0, 77, 152), 1.0, random.Random(1))
+        self.assertLess(sum(1 for row in full for px in row if px[2] > px[0] + 40), blue)
+
+    def test_font_covers_portuguese_catalan_and_spanish(self):
+        for text in ("MÉS QUE UN CLUB", "AÇÃO ÁGUA PÊNALTI ÓTIMO", "ESPAÑA 2012", "FC BARCELONA"):
+            mask = self.seats.text_mask(text)
+            self.assertEqual(len(mask), self.seats.GLYPH_H)
+        for bad in ("<script>", "€", "Ø"):
+            with self.assertRaises(ValueError):
+                self.seats.text_mask(bad)
+        e_acute = self.seats.glyph("É")
+        self.assertTrue(any(e_acute[0]) and not any(self.seats.glyph("E")[0]))  # the accent
+
+    def test_lettering_reads_left_to_right_from_the_pitch(self):
+        # the stand facing the game camera is +y (90 degrees); looking at it from the
+        # pitch, left is -x, so the text starts at the smallest x (checked in the game)
+        spec = self.bowl.load_spec(os.path.join(TOOL, "reais", "camp_nou_2012.json"))
+        plan = self.bowl.Plan(72, 54, 3.5, 2.4, 60, 96)
+        order = self.bowl._reading_order(plan, [62, 118], 96)
+        xs = [plan(i, 0, 0)[0] + plan(i + 1, 0, 0)[0] for i in order]
+        self.assertEqual(xs, sorted(xs))
+        self.assertEqual(spec["banners"][0]["text"], "MÉS QUE UN CLUB")
+
+    def test_bad_seat_specs_are_refused(self):
+        spec = self.bowl.load_spec(os.path.join(TOOL, "reais", "camp_nou_2012.json"))
+        banner = spec["banners"][0]
+        with tempfile.TemporaryDirectory() as tmp:
+            for change in ({"seats": {"tiers": [["#a50044"]]}},                  # 1 list, 3 tiers
+                           {"seats": {"colors": ["blue"]}},
+                           {"seats": {"colors": []}},
+                           {"banners": [dict(banner, text="x" * 41)]},
+                           {"banners": [dict(banner, text="ÿ")]},
+                           {"banners": [dict(banner, tier=4)]},
+                           {"banners": [dict(banner, rows=[1, 99])]},
+                           {"banners": [dict(banner, rows=[5, 2])]},
+                           {"banners": [dict(banner, sectors=[300, 301])]},     # no slice there
+                           {"banners": [banner] * 5}):
+                with self.assertRaises(ValueError, msg=str(change)[:80]):
+                    self.bowl.generate(tmp, "bad", dict(spec, **change), os.path.join(ROOT, "data"))
+
+    def test_camp_nou_has_its_lettering(self):
+        spec = self.bowl.load_spec(os.path.join(TOOL, "reais", "camp_nou_2012.json"))
+        with tempfile.TemporaryDirectory() as tmp:
+            info = self.bowl.generate(tmp, "cn", spec, os.path.join(ROOT, "data"))
+            files = set(os.listdir(info["folder"]))
+            text = read(os.path.join(info["folder"], "stadium.ase"))
+            image = self.seats.read_png(os.path.join(info["folder"], "banner_0.png"))
+        self.assertTrue({"banner_0.png", "banner_1.png", "seats_0.png", "seats_1.png"} <= files)
+        self.assertIn('*NODE_NAME "banner_0"', text)
+        self.assertNotIn('*NODE_NAME "crowd"', text)  # every seat has the stadium's colours
+        yellow = sum(1 for row in image for px in row if px[0] > 180 and px[1] > 140 and px[2] < 80)
+        self.assertGreater(yellow, 0.05 * len(image) * len(image[0]))
 
 
 if __name__ == "__main__":

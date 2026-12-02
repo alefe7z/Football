@@ -14,6 +14,9 @@ import os
 import re
 import shutil
 
+import random
+
+import seats as st
 import stadiumgen as sg
 
 LIMITS = {  # (min, max) for every number a spec may set
@@ -21,8 +24,12 @@ LIMITS = {  # (min, max) for every number a spec may set
     "segments": (16, 400), "rows": (2, 80), "depth": (0.5, 1.5), "rise": (0.1, 1.0),
     "front_wall": (0.5, 6), "walkway": (0, 10), "boxes_height": (0, 10),
     "inner_offset": (-5, 80), "height": (1, 20), "count": (0, 400), "width": (0.3, 5),
-    "radial": (0.3, 8), "seat_width": (0.4, 0.8),
+    "radial": (0.3, 8), "seat_width": (0.4, 0.8), "band_segments": (1, 100),
+    "occupancy": (0, 1), "tier": (1, 4),
 }
+
+# The image's top row sits at v = 1 (OpenGL convention; the .ase loader does not flip).
+BANNER_TOP_V = 1.0
 
 
 def _num(spec, key, default=None):
@@ -132,6 +139,126 @@ def _sectors(plan, sectors, segments):
     return chosen
 
 
+def _seat_materials(spec, folder, rel, data_root, segments, materials, meshes, n_tiers):
+    """Seat colours and lettering from the spec. Returns (seat_mesh, banners):
+    seat_mesh(taken, tier) lists (mesh, slices) for one row, skipping the lettered slices.
+
+    seats.colors: colours for every tier, alternating in bands of band_segments slices;
+    seats.tiers: one such list per tier instead (e.g. a different colour on each tier)."""
+    seat_spec = spec.get("seats")
+    banner_specs = spec.get("banners", [])
+    if not isinstance(banner_specs, list) or len(banner_specs) > 4:
+        raise ValueError("banners: a list of at most 4")
+    everywhere = set(range(segments))
+    if not seat_spec and not banner_specs:
+        return (lambda taken, tier: [(meshes["crowd"], everywhere - taken)]), []
+    crowd = st.read_png(os.path.join(data_root, sg.CROWD))
+    rng = random.Random(stadium_seed(folder))
+    by_tier = [[(meshes["crowd"], everywhere)] for _ in range(n_tiers)]
+    if seat_spec:
+        if not isinstance(seat_spec, dict):
+            raise ValueError("seats: an object")
+        per_tier = seat_spec.get("tiers")
+        if per_tier is None:
+            per_tier = [seat_spec.get("colors")] * n_tiers
+        if not isinstance(per_tier, list) or len(per_tier) != n_tiers:
+            raise ValueError("seats.tiers: one list of colours per tier")
+        band = int(_num(seat_spec, "band_segments", 4))
+        occupancy = _num(seat_spec, "occupancy", 0.6)
+        made = {}
+        for t, colors in enumerate(per_tier):
+            if not isinstance(colors, list) or not 1 <= len(colors) <= 8:
+                raise ValueError("seats: each tier needs a list of 1 to 8 colours")
+            by_tier[t] = []
+            for k, color in enumerate(colors):
+                rgb = sg._hex_color(color)
+                if rgb not in made:
+                    name = f"seats_{len(made)}"
+                    st.write_png_rgba(os.path.join(folder, f"{name}.png"),
+                                      st.seat_tile(crowd, rgb, occupancy, rng))
+                    materials[name] = {"diffuse": f"{rel}/{name}.png", "shine": 0.15}
+                    meshes[name] = sg.Mesh(name, name)
+                    made[rgb] = meshes[name]
+                by_tier[t].append((made[rgb], {i for i in range(segments)
+                                               if (i // band) % len(colors) == k}))
+    banners = []
+    for bi, b in enumerate(banner_specs):
+        text = b.get("text")
+        if not isinstance(text, str) or not 1 <= len(text) <= 40:
+            raise ValueError("banner.text: 1 to 40 characters")
+        st.text_mask(text)  # unsupported characters raise ValueError
+        rows = b.get("rows")
+        if (not isinstance(rows, list) or len(rows) != 2 or
+                not all(isinstance(r, int) and not isinstance(r, bool) for r in rows) or
+                not 1 <= rows[0] <= rows[1] <= 80):
+            raise ValueError("banner.rows: [first, last] rows of the tier, counted from the front")
+        banners.append({"text": text, "tier": int(_num(b, "tier")), "rows": rows,
+                        "sectors": b.get("sectors"),
+                        "color": sg._hex_color(b.get("color", "#ffffff")),
+                        "background": sg._hex_color(b.get("background", "#000000")),
+                        "occupancy": _num(b, "occupancy", 0.25), "index": bi})
+        name = f"banner_{bi}"
+        materials[name] = {"diffuse": f"{rel}/{name}.png", "shine": 0.15}
+        meshes[name] = sg.Mesh(name, name)
+    for b in banners:  # images are written once the block size is known
+        b["crowd"], b["folder"], b["seed"] = crowd, folder, rng.random()
+
+    def seat_mesh(taken, tier):
+        return [(mesh, only - taken) for mesh, only in by_tier[tier]]
+    return seat_mesh, banners
+
+
+def stadium_seed(folder):
+    return sum(map(ord, os.path.basename(folder)))
+
+
+def _reading_order(plan, sector, segments):
+    """Slices of a banner, left to right as seen from the pitch (decreasing angle)."""
+    if not isinstance(sector, list) or len(sector) != 2:
+        raise ValueError("banner.sectors: one [from, to] angle range")
+    chosen = _sectors(plan, [sector], segments)
+    if not chosen:
+        raise ValueError("banner.sectors: no slice of the stands in that range")
+    lo = sector[0]
+
+    def rel_angle(i):
+        x0, y0, _ = plan(i, 0, 0)
+        x1, y1, _ = plan(i + 1, 0, 0)
+        return (math.degrees(math.atan2(y0 + y1, x0 + x1)) - lo) % 360
+    return sorted(chosen, key=rel_angle, reverse=True)
+
+
+def _banner_row(plan, mesh, blk, row, d, z, t):
+    """One row of a lettered block: each slice maps its share of the banner image."""
+    first, last = blk["rows"][0] - 1, blk["rows"][1] - 1
+    n_rows, n = last - first + 1, len(blk["order"])
+    if "image" not in blk:
+        arc = sum(math.dist(plan(i, d, 0)[:2], plan(i + 1, d, 0)[:2]) for i in blk["order"])
+        tiles = max(1, round(arc / 4.0))
+        blk["image"] = True
+        st.write_png_rgba(os.path.join(blk["folder"], f"banner_{blk['index']}.png"),
+                          st.banner(blk["crowd"], blk["text"], blk["background"], blk["color"],
+                                    tiles, n_rows, blk["occupancy"], blk["seed"]))
+    k_from_top = last - row  # image row 0 is the top (back) row of the block
+    if BANNER_TOP_V == 1.0:
+        v_hi = 1.0 - k_from_top / n_rows
+        v_lo = v_hi - 1.0 / n_rows
+    else:
+        v_lo = k_from_top / n_rows
+        v_hi = v_lo + 1.0 / n_rows
+    v_mid = (v_lo + v_hi) / 2
+    for k, i in enumerate(blk["order"]):
+        u_left, u_right = k / n, (k + 1) / n  # slice i+1 is on the left (higher angle)
+        a0, b0 = plan(i, d, z), plan(i + 1, d, z)
+        a1, b1 = plan(i, d + t["depth"], z), plan(i + 1, d + t["depth"], z)
+        c1, e1 = plan(i, d + t["depth"], z + t["rise"]), plan(i + 1, d + t["depth"], z + t["rise"])
+        # tread: front edge is the lower half of the row band, like the crowd tiles
+        _facing(mesh, a0, b0, b1, a1, "up",
+                uv=((u_right, v_lo), (u_left, v_lo), (u_left, v_mid), (u_right, v_mid)))
+        _facing(mesh, a1, b1, e1, c1, "in",
+                uv=((u_right, v_mid), (u_left, v_mid), (u_left, v_hi), (u_right, v_hi)))
+
+
 def load_spec(path):
     with open(path, encoding="utf-8") as f:
         spec = json.load(f)
@@ -187,12 +314,21 @@ def generate(out_dir, stadium_id, spec, data_root, name=None, force=False):
         "adboard": {"diffuse": sg.ADBOARD, "shine": 0.2},
     }
     meshes = {k: sg.Mesh(k, k) for k in materials if k != "adboard"}
+    seat_mesh, banners = _seat_materials(spec, folder, rel, data_root, segments, materials, meshes,
+                                         len(tiers))
 
     depth_total = sum(t["rows"] * t["depth"] + t["walkway"] for t in tiers)
     plan = Plan(a, b, n_in, n_out, depth_total, segments)
 
     d, z, capacity = 0.0, 0.0, 0
-    for t in tiers:
+    blocks = []
+    for b in banners:
+        if b["tier"] > len(tiers) or b["rows"][1] > tiers[b["tier"] - 1]["rows"]:
+            raise ValueError("banner: tier or rows outside the stands")
+        order = _reading_order(plan, b["sectors"], segments)
+        blocks.append(dict(b, order=order, cells={(b["tier"] - 1, r, i) for r in range(
+            b["rows"][0] - 1, b["rows"][1]) for i in order}))
+    for tier_index, t in enumerate(tiers):
         if t["walkway"]:
             _sweep(plan, meshes["concrete"], d, z, d + t["walkway"], z, "up")
             d += t["walkway"]
@@ -201,11 +337,17 @@ def generate(out_dir, stadium_id, spec, data_root, name=None, force=False):
             z += t["boxes_height"]
         _sweep(plan, meshes["wall"], d, z, d, z + t["front_wall"], "in")
         z += t["front_wall"]
-        for _ in range(int(t["rows"])):
+        for row in range(int(t["rows"])):
             capacity += int(plan.perimeter(d + t["depth"] / 2) * 0.92 / seat_width)
-            _sweep(plan, meshes["crowd"], d, z, d + t["depth"], z, "up", (0, 0.5))
-            _sweep(plan, meshes["crowd"], d + t["depth"], z, d + t["depth"], z + t["rise"],
-                   "in", (0.5, 1))
+            taken = set()
+            for bi, blk in enumerate(blocks):
+                if (tier_index, row, blk["order"][0]) in blk["cells"]:
+                    _banner_row(plan, meshes[f"banner_{bi}"], blk, row, d, z, t)
+                    taken |= set(blk["order"])
+            for mesh, only in seat_mesh(taken, tier_index):
+                _sweep(plan, mesh, d, z, d + t["depth"], z, "up", (0, 0.5), only=only)
+                _sweep(plan, mesh, d + t["depth"], z, d + t["depth"], z + t["rise"],
+                       "in", (0.5, 1), only=only)
             d += t["depth"]
             z += t["rise"]
     top = z

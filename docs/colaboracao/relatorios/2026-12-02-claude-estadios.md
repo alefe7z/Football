@@ -123,3 +123,31 @@ Espai Barça).
 - Limitações: sem o letreiro "MÉS QUE UN CLUB" nas cadeiras (a torcida cobre
   as cadeiras; é também marca do clube), sem fachada, sem placares. Nome real
   para uso pessoal; revisar licença se o jogo for publicado.
+
+## Adendo: cadeiras e letreiros do Camp Nou
+
+Pedido do dono: "coloque MÉS QUE UN CLUB nas cadeiras e pinte elas com as cores
+do estádio real".
+
+- `tools/stadiumgen/seats.py`: texturas de cadeira na cor do estádio, com parte
+  dos lugares vazios (`occupancy`), e letreiros escritos com cadeiras (fonte de
+  pixels própria, com acentos de português, catalão e espanhol). Só biblioteca
+  padrão (lê e grava PNG).
+- A textura de torcida do jogo tem uma faixa transparente: o céu e a névoa
+  apareciam por ela e desbotavam as arquibancadas. As texturas novas são
+  opacas; nelas aparece o encosto da fileira de trás.
+- Cores reais: grená no 1º e no 3º anel, azul no 2º (StadiumDB). MÉS QUE UN
+  CLUB em amarelo sobre o azul da arquibancada leste, a lateral oposta à
+  tribuna (Football Ground Guide; LEGO 10284). FC BARCELONA nas cadeiras da
+  tribuna oeste; anel, fileiras e cor desse letreiro são aproximados.
+- **Correção:** a câmera do jogo fica do lado −y. Na versão anterior a
+  cobertura estava no +y, a lateral que a câmera mostra, e não sobre a
+  tribuna. Agora a cobertura e o FC BARCELONA estão no −y (tribuna, lado da
+  câmera) e o MÉS QUE UN CLUB no +y, como na TV.
+- Verificado: no jogo, as cores aparecem na partida, na comemoração e no
+  replay. Um teste local (não incluído) com o letreiro no 1º anel mostrou o
+  texto legível, de pé e não espelhado. O 2º anel aparece pouco na câmera de
+  jogo (ela mira o gramado) e a névoa de distância do motor o apaga em parte;
+  as vistas `east` e `west` do `preview.py` mostram os letreiros. 6 testes
+  novos (PNG, fonte, cadeiras opacas, sentido de leitura, fichas inválidas,
+  letreiros do Camp Nou).
