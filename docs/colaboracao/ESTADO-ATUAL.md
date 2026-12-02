@@ -89,3 +89,12 @@ de mocap, que precisam ser baixados fora deste ambiente.
 
 **Atenção:** em ~15 partidas automáticas CPU contra CPU, nenhuma teve gol.
 
+## Chapéu / lençol (novo, 2026-12-02)
+
+Com a bola, **LB + passe alto** (Q + A no teclado) levanta a bola por cima do
+adversário (cerca de 2,5 m de altura, caindo 4,6 m à frente) para o jogador
+correr e dominar. A precisão depende do drible, do controle de bola e da
+agilidade. Medido contra a IA: 73% de posse mantida em 15 tentativas. Usa a
+animação de passe alto (não há uma própria) e a CPU ainda não faz o lance.
+Detalhes: [relatorios/2026-12-02-claude-chapeu.md](relatorios/2026-12-02-claude-chapeu.md).
+
