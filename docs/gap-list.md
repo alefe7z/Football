@@ -165,7 +165,7 @@ Linux Debug build with tests:
 | P1 | Set pieces | The taker is the nearest player. There are no designated takers, no aiming, power or curl control for free kicks, corners or penalties, and the kick-off is a forced short pass. |
 | P1 | Injuries | **Stub** (see §2): no stretcher, no forced substitution, no carry-over into Career. |
 | P2 | Goalkeeper control | Player switching skips the keeper. |
-| P2 | Skill moves | Only the fake shot and knock-on exist; the sidestep dribble is disabled (`playercontroller.cpp`, "not implemented yet"). |
+| P2 | Skill moves | The fake shot, the knock-on and the chapéu (flick over the opponent, L1 + high pass, 2026-12-02; `onthepitch/skillmoves.hpp`) exist; the sidestep dribble is disabled (`playercontroller.cpp`, "not implemented yet"). The CPU never plays a chapéu. |
 | P2 | Handball / VAR | Absent. |
 | P2 | Weather | Physics only, driven by hidden config keys (`match_wind_x/y`, `match_wetness`). There is no menu option and no rain or wind visuals. |
 | P2 | Statistics | Corners, offsides and cards (yellow / red) are counted and shown on the full-time screen (2026-11-27). Saves are still not counted, and the new figures are not yet stored in match history. Goal scorers and minutes show on the full-time screen, and goals count towards Man of the Match. |

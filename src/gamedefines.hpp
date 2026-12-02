@@ -120,7 +120,8 @@ enum e_PlayerCommandModifier {
   e_PlayerCommandModifier_Chip = 1 << 1,
   e_PlayerCommandModifier_Finesse = 1 << 2,
   e_PlayerCommandModifier_OneTwo = 1 << 3,
-  e_PlayerCommandModifier_FakeShot = 1 << 4
+  e_PlayerCommandModifier_FakeShot = 1 << 4,
+  e_PlayerCommandModifier_Flick = 1 << 5  // chapéu: lift the ball over the opponent
 };
 
 class IController;

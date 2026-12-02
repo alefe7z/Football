@@ -312,6 +312,7 @@ Hold an action button to charge power; the gauge above the player shows it.
 |-------------|----------|---------|
 | One-two (pass, then run for the return) | **Q** + **S** | **LB** + **A** |
 | Chip shot | **Q** + **D** | **LB** + **X** |
+| Chapéu / flick over the opponent (lift it over him, run round to collect it) | **Q** + **A** | **LB** + **B** |
 | Finesse (placed) shot | **C** + **D** | **RT** + **X** |
 | Fake shot | **D**, then **S** before the kick | **X**, then **A** |
 | Super Cancel (manual movement, no auto-touches) | **E** + **C** | **RB** + **RT** |

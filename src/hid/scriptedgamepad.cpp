@@ -1,5 +1,7 @@
 #include "scriptedgamepad.hpp"
 
+#include "../main.hpp"
+
 namespace {
 
 // Scheduling (in units of controller input reads; robust to match time scale).
@@ -19,6 +21,8 @@ constexpr int kIdleGapReads = 55;
 ScriptedGamepad::ScriptedGamepad() {
   deviceType = e_HIDeviceType_Scripted;
   identifier = "scripted-gamepad";
+  // menu_smoke_scripted_action: "pass" (default) or "chapeu" (L1 + high pass)
+  chapeu = GetConfiguration()->Get("menu_smoke_scripted_action", "pass") == "chapeu";
 
   LoadConfig();
 }
@@ -49,7 +53,7 @@ Vector3 ScriptedGamepad::GetDirection() {
     idleTimer--;
   } else {
     actionTimer = kActionHoldReads;
-    idleTimer = kIdleGapReads;
+    idleTimer = chapeu ? kIdleGapReads / 3 : kIdleGapReads;
   }
 
   // Keep moving along the pitch length (X axis, never toward touchline Y) so
@@ -64,8 +68,18 @@ bool ScriptedGamepad::GetButton(e_ButtonFunction buttonFunction) {
 float ScriptedGamepad::GetButtonValue(e_ButtonFunction buttonFunction) {
   // Short passes only (see GetDirection). Shot stays 0 so the driver never
   // whacks the ball toward the stands, which would stall the match clock.
+  const bool acting = actionTimer > 0;
+  if (chapeu) {
+    // L1 held through the whole window; the high pass is pressed and
+    // released inside it, because the combination is read on release.
+    if (buttonFunction == e_ButtonFunction_Switch)
+      return acting ? 1.0f : 0.0f;
+    if (buttonFunction == e_ButtonFunction_HighPass)
+      return (acting && actionTimer >= 3) ? 1.0f : 0.0f;
+    return 0.0f;
+  }
   if (buttonFunction == e_ButtonFunction_ShortPass)
-    return (actionTimer > 0) ? 1.0f : 0.0f;
+    return acting ? 1.0f : 0.0f;
   return 0.0f;
 }
 

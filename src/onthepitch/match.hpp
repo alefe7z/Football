@@ -460,6 +460,17 @@ protected:
 
   float matchDifficulty;
   bool forcedGoalDone = false;  // menu_smoke_force_goal_ms
+
+  // Chapéu in flight: who lifted the ball, and when (see RegisterFlick).
+  Player* flickPlayer = nullptr;
+  unsigned long nextChapeuDrill_ms = 0;  // menu_smoke_chapeu_drill_ms
+  unsigned long flickTime_ms = 0;
+
+public:
+  // A chapéu was played; the next touch by anyone else decides whether it
+  // worked (his team keeps the ball) or not.
+  void RegisterFlick(Player* player);
+  void NotifyBallTouch(Player* player);
 };
 
 #endif

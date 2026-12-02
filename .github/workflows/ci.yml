@@ -157,6 +157,14 @@ jobs:
             "celebrates: media/animations/celebration/happy_extreme/" \
             "[menu-smoke] Full-match verification succeeded, quitting test run"
 
+      - name: Smoke test Chapeu drill (scripted gamepad lifts the ball over a defender)
+        run: |
+          cd build
+          ../tests/run_menu_smoke.sh ./gameplayfootball "${GITHUB_WORKSPACE}/data/menu_smoke_chapeu.config" 600 \
+            "[menu-smoke] chapeu drill:" \
+            "[skill] chapeu by" \
+            "[menu-smoke] Full-match verification succeeded, quitting test run"
+
       - name: Smoke test Gamepad Controls (full match)
         run: |
           cd build

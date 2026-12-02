@@ -16,6 +16,18 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — chapéu (lençol)
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: LB + passe alto (Q + A no teclado) levanta a bola por cima do
+  adversário; precisão pela habilidade do jogador; trajetória calculada com a
+  física da bola; registro de tentativas e acertos; treino automático e teste
+  no CI.
+- Verificado: 5 testes com a física real; 15 chapéus sobre um adversário no
+  jogo, 73% de posse mantida; vídeo; 350/350 testes; 5 partidas automáticas.
+- Pendente: sem animação própria (usa a de passe alto); a CPU não faz chapéu;
+  não testado com controle físico.
+- Relatório: [relatorios/2026-12-02-claude-chapeu.md](relatorios/2026-12-02-claude-chapeu.md)
+
 ## 2026-12-02 — Claude — conversor de animações (mocap → jogo)
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: dependências verificadas (Blender, numpy, bubblewrap usados; Assimp

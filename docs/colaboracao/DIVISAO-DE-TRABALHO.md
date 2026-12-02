@@ -61,6 +61,7 @@ quebrar a outra sem perceber.
 
 | Data | Tarefa | IA | Branch | Relatório |
 | --- | --- | --- | --- | --- |
+| 2026-12-02 | Chapéu (lençol): LB + passe alto, física da bola, registro, teste automático | Claude | `claude/tender-pasteur-85r9js` | [relatório](relatorios/2026-12-02-claude-chapeu.md) |
 | 2026-12-02 | Conversor de animações (BVH/FBX/glTF → jogo), comemorações variadas, gol forçado para testes | Claude | `claude/tender-pasteur-85r9js` | [relatório](relatorios/2026-12-02-claude-conversor-de-animacoes.md) |
 | 2026-11-27 | Goleiro que mergulha: escolhe o lado no pênalti, defende de verdade, se estica no jogo normal | Claude | `claude/tender-pasteur-85r9js` | [relatório](relatorios/2026-11-27-claude-goleiro.md) |
 | 2026-11-27 | Disputa de pênaltis 3D, opção de mata-mata no Quick Match, estatísticas de escanteios, impedimentos e cartões | Claude | `claude/tender-pasteur-85r9js` | [relatório](relatorios/2026-11-27-claude-penaltis-e-estatisticas.md) |

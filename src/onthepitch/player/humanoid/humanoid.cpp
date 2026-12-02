@@ -17,6 +17,7 @@
 #include "../../AIsupport/AIfunctions.hpp"
 #include "../../match.hpp"
 #include "../../shotaim.hpp"
+#include "../../skillmoves.hpp"
 #include "../../team.hpp"
 #include "../player.hpp"
 #include "humanoid_utils.hpp"
@@ -594,6 +595,61 @@ void Humanoid::Process() {
             GetTouchTypeForBodyPart(currentAnim->anim->GetVariable("touch_bodypart")));
         match->GetMatchData()->RecordBallTouch(team->GetID());
         CastPlayer()->UpdatePossessionStats(false);
+      }
+
+      else if (currentAnim->functionType == e_FunctionType_HighPass &&
+               (currentAnim->originatingCommand.modifier & e_PlayerCommandModifier_Flick)) {
+        // Chapéu: lift the ball over the opponent to land a few metres ahead.
+        // The player's touch and control decide how close he gets to the
+        // ideal arc; the launch is corrected against the ball's own physics
+        // prediction (drag, wind, a wet pitch) before the real touch.
+        const SkillMoves::FlickPlan plan = SkillMoves::PlanFlick(
+            SkillMoves::FlickSkill(CastPlayer()->GetStat("technical_dribble"),
+                                   CastPlayer()->GetStat("technical_ballcontrol"),
+                                   CastPlayer()->GetStat("physical_agility")),
+            random(0.0f, 1.0f), random(0.0f, 1.0f), random(0.0f, 1.0f));
+        Vector3 direction = currentAnim->originatingCommand.touchInfo.desiredDirection.Get2D();
+        if (CastPlayer()->GetExternalController() &&
+            CastPlayer()->GetExternalController()->GetDirection().Get2D().GetLength() > 0.1f)
+          direction = CastPlayer()->GetExternalController()->GetDirection().Get2D();
+        direction = direction.GetNormalized(spatialState.directionVec).GetRotated2D(plan.angle);
+
+        Ball* ball = match->GetBall();
+        ball->SetRotation(0, 0, 0, 1.0f);
+        float horizontal = 0.0f;
+        float vertical = 0.0f;
+        SkillMoves::BallisticLaunch(plan.distance, plan.apex, 0.11f, -9.81f, horizontal, vertical);
+        auto measure = [&](float h, float v, float& apex, float& distance) {
+          ball->SetMomentum(direction * h + Vector3(0, 0, v));
+          SkillMoves::MeasureArc([ball](int t_ms) { return ball->Predict(t_ms); }, 0.11f, 3000,
+                                 apex, distance);
+        };
+        SkillMoves::SolveLaunch(plan.distance, plan.apex, measure, horizontal, vertical);
+
+        Vector3 touchVec = direction * horizontal + Vector3(0, 0, vertical);
+        touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
+        ball->Touch(touchVec);
+        ball->SetRotation(0, 0, 0, 1.0f);
+        ball->TriggerBallTouchSound(0.25f);
+        team->SetLastTouchPlayer(CastPlayer(), e_TouchType_Intentional_Kicked);
+        match->RegisterFlick(CastPlayer());
+        if (GetConfiguration()->GetBool("debug", false)) {
+          // where the nearest opponent stands relative to the lift
+          Player* opponent = AI_GetClosestPlayer(match->GetTeam(abs(team->GetID() - 1)),
+                                                 spatialState.position, false);
+          float gap = 0.0f;
+          float inFront = 0.0f;
+          if (opponent) {
+            const Vector3 toOpponent = (opponent->GetPosition() - spatialState.position).Get2D();
+            gap = toOpponent.GetLength();
+            inFront = toOpponent.GetNormalized(0).GetDotProduct(direction);
+          }
+          printf(
+              "[skill] chapeu by %s: %.1f m ahead, %.1f m high; nearest opponent %.1f m away, "
+              "%s\n",
+              CastPlayer()->GetPlayerData()->GetLastName().c_str(), plan.distance, plan.apex, gap,
+              inFront > 0.7f ? "in front" : (inFront > 0.0f ? "to the side" : "behind"));
+        }
       }
 
       else if (currentAnim->functionType == e_FunctionType_ShortPass ||
