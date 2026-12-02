@@ -588,6 +588,7 @@ set(MENU_SOURCES
    src/menu/menuscene.cpp
    src/menu/controllerselect.cpp
    src/menu/mainmenu.cpp
+   src/menu/teamkitmenu.cpp
    src/menu/ingame/radar.cpp
    src/menu/ingame/tacticsdebug.cpp
    src/menu/ingame/gamepage.cpp

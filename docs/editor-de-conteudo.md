@@ -18,6 +18,15 @@ preparar o conteúdo antes da compilação.
 5. Clique em **Jogar com este perfil** e escolha o executável compilado.
    Em **Partida Rápida**, selecione a liga para encontrar seu time.
 
+## Importar uniformes no jogo
+
+No menu principal, abra **Editar equipes · Uniformes** para criar a pasta
+`import_uniformes` dentro da instalação ou do perfil ativo. Copie para ela
+os PNGs de 1024 × 1024 feitos sobre o molde do Football. Reabra a tela para
+atualizar a lista, escolha o clube, o uniforme titular ou reserva e o arquivo.
+Ao selecionar **Importar PNG**, a textura salva aparece na prévia. O uniforme
+importado fica disponível na Partida Rápida daquele perfil.
+
 ## Editar a forma do rosto
 
 Em **Editar jogador e rosto 3D**, escolha um atleta e abra **Editar rosto 3D**.

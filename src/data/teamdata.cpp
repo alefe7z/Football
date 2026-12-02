@@ -1,4 +1,5 @@
 #include "teamdata.hpp"
+#include "importedkit.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -463,4 +464,13 @@ void TeamData::SaveTactics() {
 void TeamData::Save() {
   SaveLineup();
   SaveTactics();
+}
+
+std::string TeamData::GetKitFilename(int number) const {
+  if (GetActiveSaveDirectory().empty()) {
+    const auto imported = importedkit::Find(databaseID, number);
+    if (!imported.empty())
+      return imported;
+  }
+  return kit_url + "_kit_" + (number < 10 ? "0" : "") + std::to_string(number) + ".png";
 }

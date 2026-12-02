@@ -90,7 +90,8 @@ enum e_PageID {
   e_PageID_OwnerStaff,
   e_PageID_OwnerStaffHire,
   e_PageID_OwnerSponsors,
-  e_PageID_OwnerBoardRoom
+  e_PageID_OwnerBoardRoom,
+  e_PageID_TeamKitMenu
 };
 
 class PageFactory : public Gui2PageFactory {

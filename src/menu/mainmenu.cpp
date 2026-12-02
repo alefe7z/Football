@@ -217,6 +217,17 @@ MainMenuPage::MainMenuPage(Gui2WindowManager* windowManager, const Gui2PageData&
     buttons.at(5)->sig_OnClick.connect([this](...) { GoOutro(); });
   }
 
+  auto* edit = new Gui2Button(windowManager, "button_main_edit_kits", 0, 0, 34, 5,
+                             TR("kit_import_menu"));
+  const int editIndex = static_cast<int>(buttons.size());
+  buttons.push_back(edit);
+  edit->sig_OnClick.connect([this, editIndex](auto*) {
+    this->pageData.properties->Set("selectedButtonID", editIndex);
+    Exit();
+    this->windowManager->GetPageFactory()->CreatePage(e_PageID_TeamKitMenu, Properties(), 0);
+    delete this;
+  });
+
   for (unsigned int i = 0; i < buttons.size(); i++) {
     grid->AddView(buttons.at(i), i, 0);
   }

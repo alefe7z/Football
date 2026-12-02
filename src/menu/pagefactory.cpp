@@ -29,6 +29,7 @@
 #include "league/league_team.hpp"
 #include "mainmenu.hpp"
 #include "settings.hpp"
+#include "teamkitmenu.hpp"
 #include "startmatch/loadingmatch.hpp"
 #include "startmatch/matchoptions.hpp"
 #include "startmatch/teamselect.hpp"
@@ -45,6 +46,10 @@ Gui2Page* PageFactory::CreatePage(const Gui2PageData& pageData) {
   switch (pageData.pageID) {
     case e_PageID_MainMenu:
       page = new MainMenuPage(windowManager, pageData);
+      break;
+
+    case e_PageID_TeamKitMenu:
+      page = new TeamKitMenu(windowManager, pageData);
       break;
 
     case e_PageID_Game:
