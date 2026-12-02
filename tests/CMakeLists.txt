@@ -166,3 +166,13 @@ if(TARGET blunted2)
   gtest_discover_tests(gameplayfootball_audio_tests
     DISCOVERY_MODE PRE_TEST WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endif()
+
+# Animation converter (tools/animconvert): BVH parser hardening, retarget
+# accuracy against the game's own animations. Python standard library only.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME AnimConvert.PythonSuite
+    COMMAND ${Python3_EXECUTABLE} -B -m unittest discover
+            -s ${PROJECT_SOURCE_DIR}/tools/animconvert/tests
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+endif()
