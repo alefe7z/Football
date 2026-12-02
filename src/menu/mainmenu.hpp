@@ -65,6 +65,7 @@ public:
 
   virtual void ProcessWindowingEvent(WindowingEvent* event);
   virtual void ProcessKeyboardEvent(KeyboardEvent* event);
+  void ProcessJoystickEvent(JoystickEvent* event) override;
 };
 
 class OutroPage : public Gui2Page {
