@@ -40,23 +40,26 @@ bool MenuSmokeAutoQuickMatchEnabled() {
 }
 
 int AddCompetitions(Gui2IconSelector* selector) {
-  /*
-  selector->AddEntry("1", "National teams",
-  "databases/default/images_competitions/nationalteams.png"); selector->AddEntry("2", "Premier
-  league", "databases/default/images_competitions/premierleague.png"); selector->AddEntry("3",
-  "Eredivisie", "databases/default/images_competitions/eredivisie.png"); selector->AddEntry("4",
-  "Bundesliga", "databases/default/images_competitions/bundesliga.png"); selector->AddEntry("5",
-  "LFP", "databases/default/images_competitions/lfp.png"); selector->AddEntry("6", "Serie A",
-  "databases/default/images_competitions/serie_a.png"); selector->AddEntry("7", "Ligue 1",
-  "databases/default/images_competitions/ligue1.png");
-  */
-  auto result = GetDB()->Query("select id, name, logo_url from leagues");
+  auto result = GetDB()->Query(
+      "SELECT leagues.id, leagues.name, leagues.logo_url, countries.name, regions.name "
+      "FROM leagues LEFT JOIN countries ON countries.id = leagues.country_id "
+      "LEFT JOIN regions ON regions.id = countries.region_id ORDER BY leagues.id");
   int competitionCount = 0;
 
   for (unsigned int r = 0; r < result->data.size(); r++) {
     int id = atoi(result->data.at(r).at(0).c_str());
-    std::string name = result->data.at(r).at(1).c_str();
-    std::string logo_url = result->data.at(r).at(2).c_str();
+    std::string name = result->data.at(r).at(1);
+    const std::string& logo_url = result->data.at(r).at(2);
+    std::string country = result->data.at(r).at(3);
+    std::string region = result->data.at(r).at(4);
+    if (region == "Europe")
+      region = TR("teamselect_region_europe");
+    if (country == "Spain")
+      country = TR("teamselect_country_spain");
+    if (!country.empty())
+      name = country + " > " + name;
+    if (!region.empty())
+      name = region + " > " + name;
 
     std::string logoPath = ResolveDatabaseImage(logo_url);
     if (!std::filesystem::exists(logoPath))
