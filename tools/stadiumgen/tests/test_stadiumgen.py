@@ -226,5 +226,31 @@ class RealStadiums(unittest.TestCase):
             self.assertEqual(read(os.path.join(tmp, "mineirao", "name.txt")).strip(), "Mineirão")
 
 
+class CampNou2012(unittest.TestCase):
+    SPEC = os.path.join(TOOL, "reais", "camp_nou_2012.json")
+
+    def setUp(self):
+        import bowl
+        self.bowl = bowl
+        self.spec = bowl.load_spec(self.SPEC)
+
+    def test_matches_the_real_stadium(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            info = self.bowl.generate(tmp, "cn", self.spec, os.path.join(ROOT, "data"))
+            text = read(os.path.join(info["folder"], "stadium.ase"))
+        self.assertTrue(95000 <= info["capacity"] <= 103000, info["capacity"])  # 99.354
+        self.assertTrue(44 <= info["height"] <= 52, info["height"])              # ~48 m
+        roof = [o for o in text.split("*GEOMOBJECT {")[1:] if '*NODE_NAME "roof"' in o][0]
+        ys = [float(y) for y in re.findall(r"\*MESH_VERTEX\s+\d+\s+\S+\s+(\S+)", roof)]
+        self.assertGreater(min(ys), 0)  # only over the main stand (+y, the camera side)
+
+    def test_bad_sectors_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for sectors in ([[0, 400]], [[10]], "N", [["a", "b"]]):
+                spec = dict(self.spec, roof=dict(self.spec["roof"], sectors=sectors))
+                with self.assertRaises(ValueError, msg=sectors):
+                    self.bowl.generate(tmp, "bad", spec, os.path.join(ROOT, "data"))
+
+
 if __name__ == "__main__":
     unittest.main()

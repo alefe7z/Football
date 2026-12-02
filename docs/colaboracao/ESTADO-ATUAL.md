@@ -102,9 +102,10 @@ Detalhes: [relatorios/2026-12-02-claude-chapeu.md](relatorios/2026-12-02-claude-
 
 Estádios ilimitados: cada pasta em `data/media/objects/stadiums/` com um
 `stadium.object` é um estádio, escolhido em **Opções da Partida → Estádio**
-(ou aleatório). São 6 hoje: o original, 4 criados com `tools/stadiumgen/`
-(Vila do Povo, Arena Central, Arena Azul, Colosso do Norte) e o **Mineirão**,
-recriado da vida real a partir de uma ficha em `tools/stadiumgen/reais/`. Para criar mais:
+(ou aleatório). São 7 hoje: o original, 4 criados com `tools/stadiumgen/`
+(Vila do Povo, Arena Central, Arena Azul, Colosso do Norte) e dois recriados da
+vida real a partir de fichas em `tools/stadiumgen/reais/`: **Mineirão** e
+**Camp Nou (2012)**. Para criar mais:
 `python3 tools/stadiumgen/stadiumgen.py --id <id> --name "<nome>" --preset large`.
 Ligas, clubes, países e seleções ainda têm limites no código (Modo Liga fixo em
 4 × 8, sem seleções) — tarefas do ChatGPT.

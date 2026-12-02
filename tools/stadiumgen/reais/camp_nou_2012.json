@@ -1,0 +1,26 @@
+{
+  "shape": "bowl",
+  "name": "Camp Nou (2012)",
+  "about": [
+    "Camp Nou, Barcelona, como era em 2012 (antes da reforma do Espai Barça, iniciada em 2023).",
+    "99.354 lugares, o maior estádio da Europa. Tigela de três anéis em volta de todo o campo; o terceiro anel fechou o estádio para a Copa de 1982.",
+    "Cobertura só sobre a tribuna principal (oeste), o lado das câmeras de TV; sem cobertura no resto.",
+    "Refletores em volta do alto do terceiro anel.",
+    "Assentos de 45 cm (bancos estreitos). Medidas estimadas: cerca de 250 x 220 m e 48 m de altura. O campo do jogo é 110 x 72 m (o real é 105 x 68 m)."
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Camp_Nou",
+    "https://stadiumdb.com/constructions/esp/camp_nou",
+    "https://www.fcbarcelona.com/en/camp-nou"
+  ],
+  "plan": {"a": 72, "b": 54, "n_inner": 3.5, "n_outer": 2.4, "segments": 96},
+  "tiers": [
+    {"rows": 27, "depth": 0.78, "rise": 0.36, "front_wall": 1.5},
+    {"rows": 13, "depth": 0.78, "rise": 0.48, "front_wall": 1.1, "walkway": 1.5, "boxes_height": 3.0},
+    {"rows": 37, "depth": 0.70, "rise": 0.55, "front_wall": 1.1, "walkway": 1.5, "boxes_height": 3.5}
+  ],
+  "seat_width": 0.45,
+  "roof": {"inner_offset": 6, "height": 4.0, "lights": false, "sectors": [[60, 120]]},
+  "rim_lights": true,
+  "colors": {"wall": "#a50044", "boxes": "#1f2b3d", "roof": "#d9dcdf"}
+}

@@ -100,3 +100,26 @@ Mineirão, com o nome real.
   eletrônicos, sem as cores reais das cadeiras (a torcida cobre tudo); o campo
   do jogo é 110 × 72 m, maior que o real (105 × 68 m). Nome real para uso
   pessoal; se o jogo for publicado, revisar se precisa de licença.
+
+## Adendo: Camp Nou (2012)
+
+Pedido do dono: "o estádio do Barcelona, Camp Nou 2012" (antes da reforma do
+Espai Barça).
+
+- Ficha `tools/stadiumgen/reais/camp_nou_2012.json`. O modo oval ganhou
+  cobertura parcial (`roof.sectors`) e refletores no alto do anel
+  (`rim_lights`).
+- Medidas: 99.354 lugares, três anéis em volta do campo inteiro (terceiro anel
+  completo desde 1982), cobertura só sobre a tribuna principal (StadiumDB,
+  Wikipédia, site do clube). Tamanho (~250 × 220 m) e altura (~48 m) são
+  estimativas: a busca não confirmou esses números.
+- Resultado: ~99 mil lugares (assentos de 45 cm), 264 × 228 m (o campo do jogo
+  é maior que o real), ~47 m até o alto da arquibancada, faixas grená,
+  cobertura do lado da câmera, como na TV. 31,7 mil triângulos; `.ase` de
+  16 MB (~1,4 MB comprimido).
+- Verificado: partida real (capturas), smoke de partida rápida, 2 testes novos
+  (capacidade, altura, cobertura só na tribuna; setores inválidos recusados),
+  vistas no Blender, que agora usam as cores da ficha.
+- Limitações: sem o letreiro "MÉS QUE UN CLUB" nas cadeiras (a torcida cobre
+  as cadeiras; é também marca do clube), sem fachada, sem placares. Nome real
+  para uso pessoal; revisar licença se o jogo for publicado.

@@ -55,6 +55,16 @@ for m in bpy.data.materials:
         nt.links.new(n.outputs['Fac'],r.inputs['Fac']); nt.links.new(r.outputs['Color'],b.inputs['Base Color'])
     if key=='lights':
         b.inputs['Emission Color'].default_value=(1,1,0.9,1); b.inputs['Emission Strength'].default_value=5
+# walls, boxes and roof take the colours the generator wrote next to the model
+for key in ("wall", "boxes", "roof"):
+    png = os.path.join(os.path.dirname(os.path.abspath(ase_path)), key + ".png")
+    if os.path.isfile(png):
+        px = bpy.data.images.load(png).pixels[:3]
+        cols[key] = tuple(((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in px)
+for m in bpy.data.materials:
+    key = m.name.split('.')[0]
+    if key in ("wall", "boxes", "roof"):
+        m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*cols[key], 1)
 for o in bpy.context.scene.objects:
     if o.type=='MESH':
         for p in o.data.polygons: p.use_smooth=False

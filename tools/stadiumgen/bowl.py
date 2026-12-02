@@ -85,9 +85,11 @@ def _facing(mesh, p0, p1, p2, p3, want, uv):
     mesh.quad(p0, p1, p2, p3, uv=uv)
 
 
-def _sweep(plan, mesh, d0, z0, d1, z1, want, v_range=(0, 1), tile=4.0):
-    """Sweep the profile segment (d0, z0)-(d1, z1) all the way round."""
+def _sweep(plan, mesh, d0, z0, d1, z1, want, v_range=(0, 1), tile=4.0, only=None):
+    """Sweep the profile segment (d0, z0)-(d1, z1) round (or over the slices in `only`)."""
     for i in range(len(plan.thetas) - 1):
+        if only is not None and i not in only:
+            continue
         a0, b0 = plan(i, d0, z0), plan(i + 1, d0, z0)
         a1, b1 = plan(i, d1, z1), plan(i + 1, d1, z1)
         u = max(1.0, math.dist(a0, b0) / tile)
@@ -107,6 +109,27 @@ def _oriented_box(mesh, corners):
         if sum(n[k] * mid[k] for k in range(3)) < 0:
             p0, p1, p2, p3 = p1, p0, p3, p2
         mesh.quad(p0, p1, p2, p3)
+
+
+def _sectors(plan, sectors, segments):
+    """Slices whose middle lies in one of the [from, to] angle ranges (degrees,
+    0 = behind the +x goal, 90 = the +y touchline, 270 = the -y touchline)."""
+    if sectors is None:
+        return set(range(segments))
+    if not isinstance(sectors, list) or not all(
+            isinstance(r, list) and len(r) == 2 and
+            all(isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 360
+                for v in r) for r in sectors):
+        raise ValueError("roof.sectors: a list of [from, to] angles between 0 and 360")
+    chosen = set()
+    for i in range(segments):
+        x0, y0, _ = plan(i, 0, 0)
+        x1, y1, _ = plan(i + 1, 0, 0)
+        angle = math.degrees(math.atan2(y0 + y1, x0 + x1)) % 360
+        for lo, hi in sectors:
+            if (lo <= angle <= hi) if lo <= hi else (angle >= lo or angle <= hi):
+                chosen.add(i)
+    return chosen
 
 
 def load_spec(path):
@@ -195,13 +218,24 @@ def generate(out_dir, stadium_id, spec, data_root, name=None, force=False):
         inner = _num(roof, "inner_offset")
         roof_z = top + _num(roof, "height", 3.5)
         inner_z = roof_z - 1.0
-        _sweep(plan, meshes["roof"], inner, inner_z, d + 1.0, roof_z, "both", tile=10.0)
-        _sweep(plan, meshes["roof"], inner, inner_z - 1.2, inner, inner_z, "both")  # fascia
+        covered = _sectors(plan, roof.get("sectors"), segments)
+        _sweep(plan, meshes["roof"], inner, inner_z, d + 1.0, roof_z, "both", tile=10.0,
+               only=covered)
+        _sweep(plan, meshes["roof"], inner, inner_z - 1.2, inner, inner_z, "both",
+               only=covered)  # fascia
         if roof.get("lights", True):  # floodlights along the inner edge
-            for i in range(0, segments, 2):
+            for i in sorted(covered)[::2]:
                 p0, p1 = plan(i, inner + 0.6, inner_z - 1.3), plan(i + 1, inner + 0.6, inner_z - 1.3)
                 q0, q1 = plan(i, inner + 1.6, inner_z - 1.3), plan(i + 1, inner + 1.6, inner_z - 1.3)
                 _facing(meshes["lights"], p0, p1, q1, q0, "down", uv=((0, 0), (1, 0), (1, 1), (0, 1)))
+
+    if spec.get("rim_lights"):  # floodlights all round the top of the bowl
+        for i in range(0, segments, 2):
+            p0, p1 = plan(i, d - 0.4, top + 1.5), plan(i + 1, d - 0.4, top + 1.5)
+            q0, q1 = plan(i, d - 0.4, top + 3.5), plan(i + 1, d - 0.4, top + 3.5)
+            _facing(meshes["lights"], p0, p1, q1, q0, "in", uv=((0, 0), (1, 0), (1, 1), (0, 1)))
+            _facing(meshes["concrete"], p1, p0, q0, q1, "both", uv=((0, 0), (1, 0), (1, 1), (0, 1)))
+        roof_z = max(roof_z, top + 3.5)
 
     portals = spec.get("portals")
     if portals:

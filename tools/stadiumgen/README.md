@@ -53,6 +53,7 @@ copie a pasta para `build/media/objects/stadiums/`. O estádio aparece em
 | `arena_azul` | Arena Azul | large, azul |
 | `colosso_do_norte` | Colosso do Norte | huge, amarelo |
 | `mineirao` | Mineirão | real: ~61 mil lugares, 243 × 199 m, 88 pórticos |
+| `camp_nou_2012` | Camp Nou (2012) | real: ~99 mil lugares, três anéis, cobertura só na tribuna |
 
 ## Estádios da vida real (formato oval)
 
@@ -72,9 +73,11 @@ Para outro estádio, copie `mineirao.json` e ajuste:
 | `plan.n_inner`, `plan.n_outer` | Forma: 2 = elipse; maior = mais retangular. Muda de dentro para fora. |
 | `plan.segments` | Quantas fatias em volta (o Mineirão tem 88, uma por pórtico). |
 | `tiers` | Anéis, de baixo para cima: `rows`, `depth` e `rise` de cada fileira (m), `front_wall`, `walkway` (corredor antes do anel) e `boxes_height` (faixa de camarotes). |
-| `roof` | `inner_offset`: onde a cobertura começa (m a partir da borda interna); `height`; `lights`. |
+| `roof` | `inner_offset`: onde a cobertura começa (m a partir da borda interna); `height`; `lights`; `sectors`: só parte do anel, em graus (0 = atrás do gol +x, 90 = lateral +y, que é o lado da câmera, 270 = lateral oposta). Sem `sectors`, o anel todo. |
+| `rim_lights` | Refletores em volta do alto da arquibancada (como no Camp Nou). |
 | `portals` | Pilares externos: `count`, `width`, `radial` (m). |
 | `colors` | `wall`, `boxes`, `roof` (`#rrggbb`). |
+| `seat_width` | Largura do lugar (m) para a conta de capacidade; 0,5 padrão, 0,45 em bancos estreitos. |
 | `about`, `sources` | De onde vieram as medidas. |
 
 O gerador recusa números fora dos limites e plantas que cortariam o campo, e

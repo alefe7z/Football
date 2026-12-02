@@ -17,6 +17,18 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — Camp Nou (2012)
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: ficha `tools/stadiumgen/reais/camp_nou_2012.json`; cobertura parcial
+  e refletores no alto do anel no modo oval; pré-visualização com as cores da
+  ficha.
+- Verificado: ~99 mil lugares (real 99.354), partida real e smoke, 17 testes
+  do gerador, ctest.
+- Pendente: letreiro nas cadeiras, fachada, placares.
+- Recado para o outro agente: id `camp_nou_2012`, para quando houver estádio
+  por clube.
+- Relatório: relatorios/2026-12-02-claude-estadios.md (adendo)
+
 ## 2026-12-02 — Claude — Mineirão (estádio da vida real)
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: modo oval no gerador (`tools/stadiumgen/bowl.py`, ficha JSON por
