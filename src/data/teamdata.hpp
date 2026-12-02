@@ -51,7 +51,7 @@ public:
   std::string GetName() const { return name; }
   std::string GetShortName() const { return shortName; }
   std::string GetLogoUrl() const { return logo_url; }
-  std::string GetKitUrl() const { return kit_url; }
+  std::string GetKitFilename(int number) const;
   Vector3 GetColor1() const { return color1; }
   Vector3 GetColor2() const { return color2; }
 

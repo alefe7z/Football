@@ -87,7 +87,7 @@ void Team::InitPlayers(boost::intrusive_ptr<Node> fullbodyNode,
       std::string kitFilename;
       // printf("%i player id\n", player->GetID());
       if (teamData->GetFormationEntry(i).role != e_PlayerRole_GK) {
-        kitFilename = GetTeamData()->GetKitUrl() + "_kit_0" + int_to_str(kitNumber) + ".png";
+        kitFilename = GetTeamData()->GetKitFilename(kitNumber);
         if (!std::filesystem::exists(kitFilename))
           kitFilename = (GetID() == 0) ? "media/textures/almost_white.png"
                                        : "media/textures/almost_black.png";
@@ -611,7 +611,7 @@ Player* Team::GetGoalie() {
 }
 
 bool Team::GetShirtColour(int num, kitclash::Colour& colour) const {
-  const std::string filename = teamData->GetKitUrl() + "_kit_0" + int_to_str(num) + ".png";
+  const std::string filename = teamData->GetKitFilename(num);
   if (!std::filesystem::exists(filename))
     return false;
   SDL_Surface* loaded = IMG_Load(filename.c_str());
@@ -650,10 +650,7 @@ bool Team::GetShirtColour(int num, kitclash::Colour& colour) const {
 
 void Team::SetKitNumber(int num) {
   kitNumber = num;
-  std::string kitNumberString = int_to_str(num);
-  if (kitNumberString.size() < 2)
-    kitNumberString = "0" + kitNumberString;
-  std::string kitFilename = GetTeamData()->GetKitUrl() + "_kit_" + kitNumberString + ".png";
+  std::string kitFilename = GetTeamData()->GetKitFilename(num);
   if (!std::filesystem::exists(kitFilename))
     kitFilename = GetID() == 0 ? "media/textures/white.png" : "media/textures/black.png";
 
