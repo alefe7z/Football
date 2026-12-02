@@ -175,6 +175,9 @@ jobs:
       - name: Stadium generator tests
         run: python3 -B -m unittest discover -s tools/stadiumgen/tests
 
+      - name: Player body tools tests
+        run: python3 -B -m unittest discover -s tools/bodytools/tests
+
       - name: Smoke test Gamepad Controls (full match)
         run: |
           cd build

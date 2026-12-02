@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstdlib>
 
 #include "../../../main.hpp"
 #include "../../AIsupport/AIfunctions.hpp"
@@ -10,6 +11,7 @@
 #include "managers/resourcemanagerpool.hpp"
 #include "scene/objectfactory.hpp"
 #include "utils/animationextensions/footballanimationextension.hpp"
+#include "vertexdedup.hpp"
 
 const float bodyRotationSmoothingFactor = 1.0f;
 const float bodyRotationSmoothingMaxAngle = 0.25f * pi;
@@ -254,6 +256,18 @@ void HumanoidBase::PrepareFullbodyModel(std::map<Vector3, Vector3>& colorCoords)
     joints.push_back(joint);
   }
 
+  // GF_DUMP_SKELETON=1: print the joints in the pose fullbody.ase is modelled in, once,
+  // for the tools that fit a new body to this skeleton (tools/bodytools).
+  static bool skeletonDumped = false;
+  if (!skeletonDumped && std::getenv("GF_DUMP_SKELETON")) {
+    skeletonDumped = true;
+    for (unsigned int i = 0; i < joints.size(); i++) {
+      const Vector3& p = joints[i].origPos;
+      printf("[skeleton] %u %s %f %f %f\n", i, jointsVec[i]->GetName().c_str(), p.coords[0],
+             p.coords[1], p.coords[2]);
+    }
+  }
+
   boost::intrusive_ptr<Resource<GeometryData>> fullbodyGeometryData =
       boost::static_pointer_cast<Geometry>(fullbodyNode->GetObject("fullbody"))->GetGeometryData();
   fullbodyGeometryData->resourceMutex.lock();
@@ -274,34 +288,29 @@ void HumanoidBase::PrepareFullbodyModel(std::map<Vector3, Vector3>& colorCoords)
 
     int elementOffset = meshRef.size / GetTriangleMeshElementCount();  // was: fullbodyMeshSize
 
-    // map is used for duplicate 'search'
+    // vertices with the same position and texcoord are shared (hash table: linear time)
     std::vector<std::vector<Vector3>> uniqueVertices;
+    VertexDeduplicator dedup;
 
     // generate list of unique vertices and an array linking vertexIDs with uniqueVertexIDs
     int* uniqueIndices = new int[elementOffset / 3];
     for (int v = 0; v < elementOffset; v += 3) {
-      std::vector<Vector3> elementalVertex;
-      for (int e = 0; e < GetTriangleMeshElementCount(); e++) {
-        elementalVertex.push_back(Vector3(meshRef.data[v + e * elementOffset],
-                                          meshRef.data[v + e * elementOffset + 1],
-                                          meshRef.data[v + e * elementOffset + 2]));
-        // test: if (e == 2) elementalVertex.at(elementalVertex.size() - 1) += 0.2f;
-      }
-
-      // see if this one already exists; if not, add
-      bool duplicate = false;
-      int index = 0;
-      for (unsigned int i = 0; i < uniqueVertices.size(); i++) {
-        if (uniqueVertices[i][0] == elementalVertex[0] &&
-            uniqueVertices[i][2] == elementalVertex[2]) {  // texcoord also needs to be shared
-          duplicate = true;
-          index = i;
-          break;
+      const VertexDeduplicator::Key key = {
+          meshRef.data[v],
+          meshRef.data[v + 1],
+          meshRef.data[v + 2],
+          meshRef.data[v + 2 * elementOffset],
+          meshRef.data[v + 2 * elementOffset + 1],
+          meshRef.data[v + 2 * elementOffset + 2]};  // position and texcoord
+      const int index = dedup.Insert(key);
+      if (index == static_cast<int>(uniqueVertices.size())) {
+        std::vector<Vector3> elementalVertex;
+        for (int e = 0; e < GetTriangleMeshElementCount(); e++) {
+          elementalVertex.push_back(Vector3(meshRef.data[v + e * elementOffset],
+                                            meshRef.data[v + e * elementOffset + 1],
+                                            meshRef.data[v + e * elementOffset + 2]));
         }
-      }
-      if (!duplicate) {
         uniqueVertices.push_back(elementalVertex);
-        index = uniqueVertices.size() - 1;
       }
       uniqueIndices[v / 3] = index;
     }

@@ -31,6 +31,7 @@ add_executable(gameplayfootball_math_tests
   onthepitch/pitch_sampling_test.cpp
   onthepitch/skill_moves_test.cpp
   onthepitch/stadium_catalog_test.cpp
+  onthepitch/vertex_dedup_test.cpp
 )
 
 target_include_directories(gameplayfootball_math_tests PRIVATE

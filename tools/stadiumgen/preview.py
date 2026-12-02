@@ -36,7 +36,7 @@ def read_ase(path):
         if not m:
             continue
         names[int(m.group(1))] = m.group(2)
-        bitmap = re.search(r'\*MAP_DIFFUSE \{\s*\*BITMAP "([^"]+)"', block)
+        bitmap = re.search(r'\*MAP_DIFFUSE \{[^}]*?\*BITMAP "([^"]+)"', block)
         if bitmap:
             bitmaps[m.group(2)] = bitmap.group(1)
     objects = []

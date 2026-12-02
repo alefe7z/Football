@@ -17,6 +17,20 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — jogadores 3D realistas (MakeHuman)
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: corpo novo dos jogadores e árbitros (747 → 27 mil triângulos, rosto,
+  mãos, chuteiras, barras retas) gerado do MakeHuman oficial (CC0) por
+  `tools/bodytools/`; carregamento do corpo em tempo linear
+  (`vertexdedup.hpp`); `GF_DUMP_SKELETON` para as ferramentas.
+- Verificado: ctest; 24 partidas automáticas do CI; 14 testes das ferramentas;
+  mesma duração de partida que antes; capturas de perto no jogo.
+- Pendente: textura de rosto, cabelos novos, iluminação PBR, rostos variados.
+- Recado para o outro agente: o uniforme continua usando o mesmo mapa
+  (`kit_template.png`); editores de uniforme não precisam mudar. Rostos
+  importados pelo editor ainda não são aplicados no corpo 3D.
+- Relatório: relatorios/2026-12-02-claude-jogadores-3d.md
+
 ## 2026-12-02 — Claude — atualização e integração
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: trazidos os 2 commits do Codex que estavam no branch do Claude;

@@ -130,3 +130,14 @@ Detalhes: [relatorios/2026-12-02-claude-estadios.md](relatorios/2026-12-02-claud
   personalização no perfil; licença só para distribuir) e uma entrada no diário.
   O dono confirmou a regra em 2026-12-02. `tools/collab/resumo.sh` agora avisa quando um
   agente faz commit no branch de outro.
+
+## Jogadores 3D (novo, 2026-12-02)
+
+Corpo novo para jogadores e árbitros: 27 mil triângulos (antes 747), com rosto,
+olhos, mãos e chuteiras, gerado do MakeHuman oficial (CC0) por
+`tools/bodytools/makehuman_body.py`. Os uniformes de todos os times continuam
+servindo (o mapa do uniforme foi copiado do corpo antigo). Sem perda de
+desempenho numa partida automática. Faltam: textura de rosto, cabelos novos,
+iluminação PBR e rostos variados.
+Detalhes: [relatorios/2026-12-02-claude-jogadores-3d.md](relatorios/2026-12-02-claude-jogadores-3d.md).
+
