@@ -79,3 +79,13 @@ fora, perto do futebol real. Na tela aparece "Defendeu!". O jogo tem poucas
 animações de goleiro (~20), então ainda não há soco na bola, espalmada por cima
 do travessão ou saída nos pés do atacante.
 
+## Animações (novo, 2026-12-02)
+
+`tools/animconvert` converte captura de movimento (BVH; FBX e glTF pelo
+Blender isolado) para o formato do jogo e exporta as animações do jogo para
+BVH. Precisão medida: 0,1 mm nas 293 animações do jogo, 0,4 cm via FBX. Uma
+comemoração nova do artilheiro já está no jogo. Falta testar com arquivos reais
+de mocap, que precisam ser baixados fora deste ambiente.
+
+**Atenção:** em ~15 partidas automáticas CPU contra CPU, nenhuma teve gol.
+

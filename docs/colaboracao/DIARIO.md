@@ -16,6 +16,20 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — conversor de animações (mocap → jogo)
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: dependências verificadas (Blender, numpy, bubblewrap usados; Assimp
+  recusado); conversor BVH → `.anim` em `tools/animconvert` com leitor
+  endurecido, retarget por direção dos ossos e ponte FBX/glTF pelo Blender
+  isolado; comemorações escolhidas ao acaso; nova comemoração do artilheiro;
+  gol forçado para testes automáticos.
+- Verificado: 293 animações do jogo ida e volta com erro máximo de 0,1 mm;
+  FBX pelo Blender 0,4 cm; 60 mil arquivos mutados sem queda; 345/345 testes;
+  4 partidas automáticas; comemoração nova vista em vídeo dentro do jogo.
+- Pendente: nenhum mocap real testado (sites bloqueados daqui); a comemoração
+  nova é feita por script; CPU contra CPU não faz gols em nenhuma partida.
+- Relatório: [relatorios/2026-12-02-claude-conversor-de-animacoes.md](relatorios/2026-12-02-claude-conversor-de-animacoes.md)
+
 ## 2026-11-27 — Claude — goleiro que mergulha
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: o goleiro escolhe um lado e mergulha nos pênaltis (lê o batedor com

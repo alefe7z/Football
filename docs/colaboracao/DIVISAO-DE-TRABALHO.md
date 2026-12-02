@@ -54,10 +54,13 @@ quebrar a outra sem perceber.
 | 8 | Estatística de defesas do goleiro | Partida | Claude |
 | 9 | Chuva e vento visíveis, opção de clima no menu | Gráficos + menu | Claude + ChatGPT |
 | 10 | Narração (frases gravadas ou geradas, ligadas aos eventos da partida) | Áudio | A definir |
+| 11 | Investigar por que CPU contra CPU não faz gols (0-0 em todas as partidas de teste) | Partida / IA | Claude |
+| 12 | Validar o leitor de `.anim` do jogo antes de aceitar animações de terceiros (mods) | Partida | Claude |
 
 ### Concluído
 
 | Data | Tarefa | IA | Branch | Relatório |
 | --- | --- | --- | --- | --- |
+| 2026-12-02 | Conversor de animações (BVH/FBX/glTF → jogo), comemorações variadas, gol forçado para testes | Claude | `claude/tender-pasteur-85r9js` | [relatório](relatorios/2026-12-02-claude-conversor-de-animacoes.md) |
 | 2026-11-27 | Goleiro que mergulha: escolhe o lado no pênalti, defende de verdade, se estica no jogo normal | Claude | `claude/tender-pasteur-85r9js` | [relatório](relatorios/2026-11-27-claude-goleiro.md) |
 | 2026-11-27 | Disputa de pênaltis 3D, opção de mata-mata no Quick Match, estatísticas de escanteios, impedimentos e cartões | Claude | `claude/tender-pasteur-85r9js` | [relatório](relatorios/2026-11-27-claude-penaltis-e-estatisticas.md) |
