@@ -1532,7 +1532,9 @@ void Match::Put() {
     for (const auto& model : models) {
       if (model->GetName() != "face")
         continue;
-      Vector3 center = model->GetDerivedPosition() + Vector3(0, 0, 0.17f);
+      const bool fullBody = GetConfiguration()->GetBool("face_portrait_full_body", false);
+      Vector3 center =
+          model->GetDerivedPosition() + Vector3(0, 0, fullBody ? -0.68f : 0.17f);
       float seconds = EnvironmentManager::GetInstance().GetTime_ms() * 0.001f;
       float angle = 0.68f + 0.65f * sin(seconds * 0.85f);
       Vector3 direction = (model->GetDerivedRotation() * Vector3(0, -1, 0))
@@ -1540,7 +1542,7 @@ void Match::Put() {
       Quaternion pitch, yaw;
       pitch.SetAngleAxis(pi * 0.5f, Vector3(1, 0, 0));
       yaw.SetAngleAxis((-direction).GetAngle2D() + 1.5f * pi, Vector3(0, 0, 1));
-      cameraNode->SetPosition(center + direction * 0.98f, false);
+      cameraNode->SetPosition(center + direction * (fullBody ? 4.5f : 0.98f), false);
       cameraNode->SetRotation(yaw, false);
       camera->SetRotation(pitch, false);
       camera->SetFOV(28);
