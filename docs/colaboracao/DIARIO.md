@@ -17,11 +17,12 @@ Formato:
 
 ---
 
-## 2026-12-02 — Codex — personalização de marcas
-- Feito: regra do dono adicionada ao `CLAUDE.md`.
-- Verificado: a regra cobre importação no perfil e distribuição pública.
-- Recado para o Claude: aplique a mesma validação técnica a marcas reais e
-  fictícias e mantenha a identidade visual personalizável por perfil.
+## 2026-12-02 — Codex — liberdade de personalização
+- Feito: ordem do dono explicitada no `CLAUDE.md` para qualquer escudo, face,
+  logo, emblema, marca ou patrocinador escolhido para o próprio perfil.
+- Verificado: os seis tipos constam na regra.
+- Recado para o Claude: aceite os arquivos escolhidos pelo dono com validação
+  técnica e trate o suporte ainda ausente como requisito de implementação.
 
 ## 2026-12-02 — Claude — cadeiras e letreiros do Camp Nou
 - Branch: `claude/tender-pasteur-85r9js`
