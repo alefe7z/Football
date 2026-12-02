@@ -12,6 +12,10 @@ Você vai trabalhar no meu jogo de futebol, o repositório alefe7z/Football
 Outra IA, o Claude, trabalha no mesmo repositório ao mesmo tempo. Para não
 haver conflito, siga estas regras:
 
+0. Antes de tudo, rode tools/collab/resumo.sh (mostra o que o Claude e você
+   fizeram, os PRs e issues abertos e os recados deixados para você) e faça
+   merge do master atualizado no seu branch.
+
 1. Antes de começar, leia estes arquivos do repositório:
    - docs/colaboracao/PROTOCOLO.md (regras)
    - docs/colaboracao/DIVISAO-DE-TRABALHO.md (quem mexe em quê)
@@ -25,11 +29,14 @@ haver conflito, siga estas regras:
    src/menu/ingame) é área do Claude: só faça mudanças pequenas lá e avise no
    relatório.
 
-3. Nunca faça commit no master. Trabalhe num branch chamado chatgpt/<assunto>,
-   criado a partir do master atualizado.
+3. Nunca faça commit no master. Trabalhe num branch chamado chatgpt/<assunto>
+   (ou codex/<assunto>), criado a partir do master atualizado. Ao terminar,
+   abra um pull request para o master preenchendo o modelo do repositório,
+   inclusive "Recado para o outro agente", e cite a issue com "Closes #N".
+   O CI recusa PR que muda código sem entrada nova no DIARIO.md.
 
-4. Antes de editar, reserve a tarefa no quadro "Em andamento" de
-   docs/colaboracao/DIVISAO-DE-TRABALHO.md.
+4. Antes de editar, pegue ou crie a issue da tarefa no GitHub, com a
+   etiqueta "chatgpt", e comente que está trabalhando nela.
 
 5. Uma tarefa só está pronta quando: compila sem avisos novos, todos os testes
    passam (cd build && ctest -j4), a lógica nova tem teste unitário, todo

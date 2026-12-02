@@ -14,12 +14,28 @@ repositório. Em caso de conflito com um pedido direto do dono, vale o pedido do
 As áreas são uma proposta inicial; o dono pode trocá-las em
 [DIVISAO-DE-TRABALHO.md](DIVISAO-DE-TRABALHO.md).
 
+## 1.1 Início de toda sessão
+
+Nenhum agente lembra das sessões anteriores, nem as dele: a memória comum é o
+repositório. Antes de qualquer mudança:
+
+1. `tools/collab/resumo.sh` — o que entrou no `master`, branches e PRs abertos
+   (seus e do outro agente), issues abertas, últimas entradas do diário e os
+   recados deixados para você.
+2. `git merge origin/master` no seu branch.
+3. Ler o "Recado para o outro agente" das últimas entradas do diário e dos PRs
+   abertos na sua área.
+4. Pegar ou criar a issue da tarefa no GitHub, com a etiqueta `claude` ou
+   `chatgpt`, e avisar num comentário que está trabalhando nela.
+
 ## 2. Branches
 
 - **Ninguém faz commit direto no `master`.**
 - Cada IA trabalha no seu branch:
-  - Claude: `claude/<assunto>` (o atual é `claude/tender-pasteur-85r9js`)
-  - ChatGPT: `chatgpt/<assunto>` (ex.: `chatgpt/cup-competitions`)
+  - Claude: `claude/<assunto>`
+  - ChatGPT: `chatgpt/<assunto>` ou `codex/<assunto>` (ex.: `chatgpt/copa-mata-mata`)
+- O prefixo identifica o agente e liga o CI no push; branches sem prefixo
+  (como `feature/...`) também funcionam, mas o CI só roda quando o PR é aberto.
 - Antes de começar, atualize o branch a partir do `master`:
   ```bash
   git fetch origin master && git merge origin/master
@@ -101,11 +117,16 @@ desfaça com `git checkout` antes do commit.
 
 Ao terminar uma sessão, a IA:
 
-1. Faz push do branch.
+1. Faz push do branch e **abre o pull request** para o `master` (ou atualiza o
+   que já existe), preenchendo o modelo `.github/pull_request_template.md`,
+   inclusive o "Recado para o outro agente", e citando a issue com `Closes #N`.
 2. Escreve `docs/colaboracao/relatorios/AAAA-MM-DD-<ia>-<assunto>.md` a partir de
    [modelos/RELATORIO-DE-SESSAO.md](modelos/RELATORIO-DE-SESSAO.md).
-3. Acrescenta uma entrada no topo de [DIARIO.md](DIARIO.md).
-4. Move a tarefa de "Em andamento" para "Concluído" na divisão de trabalho.
+3. Acrescenta uma entrada no topo de [DIARIO.md](DIARIO.md), com o recado
+   para o outro agente. O CI (`.github/workflows/colaboracao.yml`) recusa um PR
+   que muda código ou dados sem entrada nova no diário.
+4. A issue fecha sozinha quando o dono junta o PR; acrescente a linha em
+   "Concluído" na divisão de trabalho.
 5. Atualiza [ESTADO-ATUAL.md](ESTADO-ATUAL.md) se algo importante mudou.
 
 ## 8. Honestidade nos relatórios
@@ -117,6 +138,8 @@ Ao terminar uma sessão, a IA:
 
 ## 9. Revisão cruzada
 
-Antes do merge de um branch grande, o dono pode pedir à outra IA uma revisão
+Todo PR de um agente recebe uma revisão do outro antes do merge (o Claude
+revisa os PRs do ChatGPT automaticamente uma vez por dia; veja
+[DIVISAO-DE-TRABALHO.md](DIVISAO-DE-TRABALHO.md)). Antes do merge de um branch grande, o dono pode pedir à outra IA uma revisão
 usando [modelos/REVISAO-CRUZADA.md](modelos/REVISAO-CRUZADA.md). A revisão
 procura bugs de verdade (com cenário que quebra), não preferências de estilo.

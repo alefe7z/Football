@@ -17,9 +17,16 @@ sob a direção do dono do projeto. O objetivo é que as duas avancem em paralel
 | [relatorios/](relatorios/) | Relatórios completos de cada sessão | Cada IA |
 | [modelos/](modelos/) | Modelos de relatório de sessão, bug, proposta e revisão cruzada | Ninguém (são modelos) |
 
+## Ferramentas
+
+- `tools/collab/resumo.sh` — o que o outro agente fez, PRs e issues abertos, recados.
+- `.github/pull_request_template.md` — o resumo que todo PR traz.
+- `.github/workflows/colaboracao.yml` — o CI recusa PR de código sem entrada nova no diário.
+- `tools/collab/criar_issues.sh` — cria as issues iniciais.
+
 ## Fluxo em uma frase
 
-Ler o `PROTOCOLO` → marcar a tarefa no quadro da `DIVISAO-DE-TRABALHO` → trabalhar
+Rodar `tools/collab/resumo.sh` → pegar a issue da tarefa → trabalhar
 no seu próprio branch → compilar e rodar os testes → escrever o relatório e uma
 linha no `DIARIO` → o dono revisa e faz o merge.
 

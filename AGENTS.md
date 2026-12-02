@@ -2,19 +2,35 @@
 
 Two AI agents (Claude and ChatGPT/Codex) work on this repository at the same
 time for one owner. Before changing anything, read
-[docs/colaboracao/PROTOCOLO.md](docs/colaboracao/PROTOCOLO.md) (Portuguese) and
-reserve your task in
-[docs/colaboracao/DIVISAO-DE-TRABALHO.md](docs/colaboracao/DIVISAO-DE-TRABALHO.md).
+[docs/colaboracao/PROTOCOLO.md](docs/colaboracao/PROTOCOLO.md) (Portuguese). Areas
+are in [docs/colaboracao/DIVISAO-DE-TRABALHO.md](docs/colaboracao/DIVISAO-DE-TRABALHO.md);
+tasks are GitHub issues labelled `claude` or `chatgpt`.
+
+## Start of every session (do this first)
+
+1. Run `tools/collab/resumo.sh`: what entered `master`, which branches and pull
+   requests are open (yours and the other agent's), open issues, the latest
+   diary entries and the messages left for you.
+2. Merge `origin/master` into your branch before changing anything.
+3. Read the "Recado para o outro agente" of the latest entries in
+   `docs/colaboracao/DIARIO.md` and of any open pull request in your area.
+4. Pick or create a GitHub issue for your task, label it with your agent name
+   (`claude` or `chatgpt`) and say in a comment that you are on it.
 
 ## Ground rules
 
-- Never commit to `master`. Work on `claude/<topic>` or `chatgpt/<topic>`.
+- Never commit to `master`. Work on `claude/<topic>`, `chatgpt/<topic>` or `codex/<topic>`.
 - Stay in your area (see the division-of-work table). Changes outside it must be
   small and listed in your session report.
 - Shared files (`data/locale/*.ini`, `sources.cmake`, `tests/CMakeLists.txt`,
   `.github/workflows/ci.yml`): only add lines; never reorder or reformat.
 - Every session ends with a report in `docs/colaboracao/relatorios/` (template in
-  `docs/colaboracao/modelos/`) and an entry at the top of `docs/colaboracao/DIARIO.md`.
+  `docs/colaboracao/modelos/`) and an entry at the top of `docs/colaboracao/DIARIO.md`
+  with a "Recado para o outro agente" line. CI fails a pull request that changes
+  code or data without a new diary entry.
+- Open a pull request to `master` as soon as the work is pushed (template in
+  `.github/pull_request_template.md`), reference the issue with `Closes #N`, and
+  never merge it yourself: the owner merges.
 - Reports say what was verified and how, and what was not verified.
 
 ## Build and test (Linux)

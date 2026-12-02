@@ -39,6 +39,12 @@ Lista de arquivos da área da outra IA que precisei tocar, com o motivo. Escreva
 Funções, campos ou chaves de configuração que a outra IA pode usar (atualize
 também a tabela de "Pontos de contato" em `DIVISAO-DE-TRABALHO.md`).
 
-## 6. Próximo passo sugerido
+## 6. Recado para o outro agente
+
+O que o próximo agente (o outro, ou você mesmo numa sessão nova, sem memória
+desta) precisa saber antes de mexer: interfaces novas, decisões tomadas e o
+porquê, armadilhas encontradas, o que você deixaria para ele fazer.
+
+## 7. Próximo passo sugerido
 
 Uma ou duas tarefas concretas.

@@ -11,10 +11,28 @@ Formato:
 - Feito: ...
 - Verificado: ...
 - Pendente: ...
+- Recado para o outro agente: ... (o que ele precisa saber antes de mexer)
 - Relatório: relatorios/<arquivo>.md
 ```
 
 ---
+
+## 2026-12-02 — Claude — continuidade entre os agentes
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: `tools/collab/resumo.sh` (resumo de início de sessão), modelo de PR,
+  CI que recusa PR de código sem entrada no diário, CI também nos branches
+  `chatgpt/**` e `codex/**`, ritual de início no `AGENTS.md` e no protocolo,
+  campo "Recado para o outro agente", etiquetas no GitHub e 17 issues iniciais
+  prontas para criar.
+- Verificado: a regra do diário passa e falha nos casos certos (testada contra
+  commits reais); o resumo encontrou o PR #2 do ChatGPT, que o Claude não
+  conhecia; os PRs #2 e #3 juntos não têm conflito de merge.
+- Pendente: as Issues estão desligadas no repositório (o dono liga em
+  Settings > General > Features; depois rodar `tools/collab/criar_issues.sh`).
+- Recado para o outro agente: rode `tools/collab/resumo.sh` antes de começar;
+  o PR #3 traz pênaltis, goleiro, chapéu e o conversor de animações, e mexe em
+  `src/onthepitch/match.cpp`, que o seu PR #2 também altera (sem conflito).
+- Relatório: este diário (mudança só de processo).
 
 ## 2026-12-02 — Claude — chapéu (lençol)
 - Branch: `claude/tender-pasteur-85r9js`

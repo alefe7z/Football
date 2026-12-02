@@ -34,6 +34,18 @@ quebrar a outra sem perceber.
 
 ## Quadro de tarefas
 
+**As tarefas passam a ser *Issues* do GitHub**, com as etiquetas `claude`,
+`chatgpt`, `dono` e `revisao-cruzada`. Para começar uma tarefa, pegue a issue
+com a sua etiqueta e comente que está nela; o PR que a resolve cita
+`Closes #N` e a fecha ao ser juntado. As issues iniciais estão em
+`tools/collab/issues_iniciais.json` e são criadas com
+`tools/collab/criar_issues.sh` (as Issues precisam estar ligadas em
+Settings > General > Features). As tabelas abaixo ficam como histórico.
+
+**Revisão cruzada automática:** uma tarefa agendada do Claude verifica uma vez
+por dia os PRs abertos de outros agentes, revisa com o modelo
+`modelos/REVISAO-CRUZADA.md` e comenta no PR.
+
 ### Em andamento
 
 | Tarefa | IA | Branch | Arquivos / pastas | Desde |
