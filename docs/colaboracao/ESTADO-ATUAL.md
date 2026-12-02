@@ -128,5 +128,5 @@ Detalhes: [relatorios/2026-12-02-claude-estadios.md](relatorios/2026-12-02-claud
 - O Codex enviou 2 commits para o branch do Claude (`claude/tender-pasteur-85r9js`):
   uma regra nova no `CLAUDE.md` em nome do dono (liberdade total de
   personalização no perfil; licença só para distribuir) e uma entrada no diário.
-  Aguarda a confirmação do dono. `tools/collab/resumo.sh` agora avisa quando um
+  O dono confirmou a regra em 2026-12-02. `tools/collab/resumo.sh` agora avisa quando um
   agente faz commit no branch de outro.

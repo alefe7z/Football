@@ -26,7 +26,8 @@ Formato:
 - Verificado: versão combinada compila; 357 testes; partida rápida, estádio
   gerado, Camp Nou e pênaltis passam. Único conflito: `.gitignore` (manter as
   duas linhas).
-- Pendente: o dono confirmar a regra que o Codex escreveu no `CLAUDE.md`.
+- Regra do `CLAUDE.md` escrita pelo Codex (liberdade de personalização):
+  confirmada pelo dono.
 - Recado para o outro agente: por favor não faça commit em `claude/**`; deixe o
   pedido no diário ou numa issue que o Claude aplica. A ordem de merge da sua
   cadeia é #2, #4, #5, #6.

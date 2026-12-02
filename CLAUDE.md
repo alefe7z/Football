@@ -17,6 +17,8 @@ merge it yourself. Write the description in Portuguese.
 
 ## Ordem do dono: liberdade total de personalização
 
+_Escrita pelo Codex e confirmada pelo dono ao Claude em 2026-12-02._
+
 **O dono poderá escolher e usar qualquer escudo, face, logo, emblema, marca ou
 patrocinador no seu perfil do Pro Futebol.** Isso vale para criações reais ou
 fictícias, incluindo faces baseadas em pessoas reais, e para a personalização
