@@ -68,29 +68,23 @@ IntroPage::IntroPage(Gui2WindowManager* windowManager, const Gui2PageData& pageD
   this->AddView(splashBg);
   splashBg->Show();
 
-  constexpr float kLogoAspectRatio = 512.0f / 180.0f;
-  constexpr float kLogoHeight = 22.0f;
-  const float logoWidth = windowManager->GetWidthPercentForHeight(kLogoHeight, kLogoAspectRatio);
-  Gui2Image* logo = new Gui2Image(windowManager, "image_intro_logo", 50.0f - logoWidth * 0.5f, 20,
-                                  logoWidth, kLogoHeight);
-  logo->LoadImage("media/menu/main/title01.png");
-  splashBg->AddView(logo);
-  logo->Show();
+  constexpr float kCoverAspectRatio = 1376.0f / 768.0f;
+  const float fullHeightWidth =
+      windowManager->GetWidthPercentForHeight(100.0f, kCoverAspectRatio);
+  const float coverWidth = std::min(100.0f, fullHeightWidth);
+  const float coverHeight = 100.0f * coverWidth / fullHeightWidth;
+  auto* cover = new Gui2Image(windowManager, "image_intro_cover", (100.0f - coverWidth) * 0.5f,
+                              (100.0f - coverHeight) * 0.5f, coverWidth, coverHeight);
+  cover->LoadImage("media/menu/main/pro-futebol-cover.jpg");
+  splashBg->AddView(cover);
+  cover->Show();
 
-  Gui2Caption* subtitle =
-      new Gui2Caption(windowManager, "caption_intro_sub", 0, 45, 100, 3, TR("intro_title"));
-  subtitle->SetPosition(50.0f - subtitle->GetTextWidthPercent() * 0.5f, 45);
-  subtitle->SetColor(windowManager->GetStyle()->GetColor(e_DecorationType_Bright2));
-  splashBg->AddView(subtitle);
-  subtitle->Show();
-
-  Gui2Frame* promptPanel = new Gui2Frame(windowManager, "frame_intro_prompt", 30, 80, 40, 10, true);
+  auto* promptPanel = new Gui2Frame(windowManager, "frame_intro_prompt", 24, 91, 52, 7, true);
   splashBg->AddView(promptPanel);
   promptPanel->Show();
-  Gui2Caption* prompt =
-      new Gui2Caption(windowManager, "caption_intro_prompt", 0, 3.5f, 40, 3, TR("intro_continue"));
-  prompt->SetPosition(20.0f - prompt->GetTextWidthPercent() * 0.5f, 3.5f);
-  prompt->SetColor(windowManager->GetStyle()->GetColor(e_DecorationType_Bright1));
+  auto* prompt = new Gui2Caption(windowManager, "caption_intro_prompt", 0, 2, 52, 3,
+                                 "Pressiono qualquer botão para inicar");
+  prompt->SetPosition(26.0f - prompt->GetTextWidthPercent() * 0.5f, 2);
   promptPanel->AddView(prompt);
   prompt->Show();
 
@@ -109,9 +103,21 @@ void IntroPage::ProcessWindowingEvent(WindowingEvent* event) {
 }
 
 void IntroPage::ProcessKeyboardEvent(KeyboardEvent* event) {
-  if (event->GetKeyOnce(SDLK_RETURN) || event->GetKeyOnce(SDLK_KP_ENTER)) {
+  if (!event->GetKeyOnce().empty()) {
     CreatePage((int)e_PageID_MainMenu, 0);
     return;
+  }
+  event->Ignore();
+}
+
+void IntroPage::ProcessJoystickEvent(JoystickEvent* event) {
+  for (int joystick = 0; joystick < _JOYSTICK_MAX; ++joystick) {
+    for (int button = 0; button < _JOYSTICK_MAXBUTTONS; ++button) {
+      if (event->GetButton(joystick, button)) {
+        CreatePage(e_PageID_MainMenu, 0);
+        return;
+      }
+    }
   }
   event->Ignore();
 }
