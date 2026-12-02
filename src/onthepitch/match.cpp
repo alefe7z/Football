@@ -17,6 +17,7 @@
 #include "scene/objectfactory.hpp"
 #include "scene/objects/light.hpp"
 #include "scene/resources/soundbuffer.hpp"
+#include "stadiumcatalog.hpp"
 #include "utils/directoryparser.hpp"
 #include "utils/localization.hpp"
 #include "utils/splitgeometry.hpp"
@@ -201,7 +202,21 @@ Match::Match(MatchData* matchData, const std::vector<IHIDevice*>& controllers)
 
   boost::intrusive_ptr<Node> tmpStadiumNode;
   if (!SuperDebug()) {
-    tmpStadiumNode = loader.LoadObject(GetScene3D(), "media/objects/stadiums/test/test.object");
+    // Any folder under media/objects/stadiums with a stadium.object is a
+    // stadium (stadiumcatalog.hpp). match_stadium picks one by id, or
+    // "random"; the default is the original stadium.
+    const std::vector<StadiumCatalog::Stadium> stadiums = StadiumCatalog::List(".");
+    const StadiumCatalog::Stadium* stadium = StadiumCatalog::Choose(
+        stadiums, GetConfiguration()->Get("match_stadium", StadiumCatalog::kDefaultStadium),
+        random(0.0f, 1.0f));
+    const std::string stadiumObject =
+        stadium ? stadium->objectPath : "media/objects/stadiums/test/test.object";
+    stadiumName = stadium ? stadium->name : std::string();
+    Log(e_Notice, "Match", "Match", "Stadium: " + stadiumObject);
+    if (GetConfiguration()->GetBool("debug", false))
+      printf("[stadium] %s (%s), %zu available\n", stadium ? stadium->id.c_str() : "test",
+             stadiumName.c_str(), stadiums.size());
+    tmpStadiumNode = loader.LoadObject(GetScene3D(), stadiumObject);
     RandomizeAdboards(tmpStadiumNode);
   }
   if (SuperDebug())

@@ -98,3 +98,13 @@ agilidade. Medido contra a IA: 73% de posse mantida em 15 tentativas. Usa a
 animação de passe alto (não há uma própria) e a CPU ainda não faz o lance.
 Detalhes: [relatorios/2026-12-02-claude-chapeu.md](relatorios/2026-12-02-claude-chapeu.md).
 
+## Estádios (novo, 2026-12-02)
+
+Estádios ilimitados: cada pasta em `data/media/objects/stadiums/` com um
+`stadium.object` é um estádio, escolhido em **Opções da Partida → Estádio**
+(ou aleatório). São 5 hoje: o original e 4 criados com `tools/stadiumgen/`
+(Vila do Povo, Arena Central, Arena Azul, Colosso do Norte). Para criar mais:
+`python3 tools/stadiumgen/stadiumgen.py --id <id> --name "<nome>" --preset large`.
+Ligas, clubes, países e seleções ainda têm limites no código (Modo Liga fixo em
+4 × 8, sem seleções) — tarefas do ChatGPT.
+Detalhes: [relatorios/2026-12-02-claude-estadios.md](relatorios/2026-12-02-claude-estadios.md).

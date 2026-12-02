@@ -111,6 +111,8 @@ contracts, and watch team morale and chemistry shape on-pitch performance.
 - Modern dark sports-themed UI with a vertical main menu and centered HUD.
 - 3D stadium rendering via OpenGL shaders — normal mapping, ambient
   occlusion, and widescreen (16:9 / 21:9) camera presets.
+- Unlimited stadiums: every folder in `data/media/objects/stadiums/` is a
+  stadium, picked in Match Options; `tools/stadiumgen/` builds new ones.
 - Spatial audio via OpenAL with a crowd that reacts to chances and goals.
 - HiDPI / Retina support and an in-game resolution selector.
 - Modular, testable C++17 codebase with target-based CMake.

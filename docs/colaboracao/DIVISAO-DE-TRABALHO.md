@@ -31,6 +31,7 @@ quebrar a outra sem perceber.
 | `ResolveKnockoutRules()` em `src/onthepitch/penaltyshootout.hpp` | Claude | ChatGPT | Hoje, jogos de liga e de carreira **ignoram** a opção de mata-mata. Para uma copa, adicione um parâmetro (ex.: "esta partida é eliminatória") em vez de mudar a opção global. |
 | `LeagueHasPendingFixture()`, `CareerDatabase::HasPendingFixture()` | ChatGPT | Claude (árbitro) | Indicam se a partida 3D é de liga ou de carreira. |
 | `MatchData::GetCorners/GetOffsides/GetYellowCards/GetRedCards` | Claude | ChatGPT (histórico, carreira) | Contados ao vivo na partida 3D. Ainda não são salvos no histórico de partidas. |
+| `StadiumCatalog::List()` / opção `match_stadium` (`src/onthepitch/stadiumcatalog.hpp`) | Claude | ChatGPT (clubes, liga, carreira) | Estádio = pasta em `media/objects/stadiums/<id>/` com `stadium.object`. Para o mandante jogar em casa, grave o id em `match_stadium` antes de abrir a partida (`random` sorteia). Id inexistente cai no estádio original. Sem limite de estádios. |
 
 ## Quadro de tarefas
 

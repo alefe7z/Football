@@ -165,6 +165,16 @@ jobs:
             "[skill] chapeu by" \
             "[menu-smoke] Full-match verification succeeded, quitting test run"
 
+      - name: Smoke test generated stadium (catalogue + menu choice)
+        run: |
+          cd build
+          ../tests/run_menu_smoke.sh ./gameplayfootball "${GITHUB_WORKSPACE}/data/menu_smoke_stadium.config" 60 \
+            "[stadium] colosso_do_norte (Colosso do Norte)" \
+            "[menu-smoke] Quick Match verification succeeded, quitting test run"
+
+      - name: Stadium generator tests
+        run: python3 -B -m unittest discover -s tools/stadiumgen/tests
+
       - name: Smoke test Gamepad Controls (full match)
         run: |
           cd build

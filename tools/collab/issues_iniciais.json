@@ -32,5 +32,19 @@
   {"title": "Chuva e vento visíveis, com opção de clima no menu", "labels": ["enhancement"],
    "body": "Hoje o clima só afeta a física, por chaves escondidas (`match_wind_x/y`, `match_wetness`). Gráficos: Claude; menu: ChatGPT."},
   {"title": "Narração ligada aos eventos da partida", "labels": ["enhancement"],
-   "body": "Frases curtas para gol, defesa, cartão e pênalti. Precisa de áudio gravado ou sintetizado com licença livre."}
+   "body": "Frases curtas para gol, defesa, cartão e pênalti. Precisa de áudio gravado ou sintetizado com licença livre."},
+  {"title": "Modo Liga sem o limite de 4 ligas × 8 times", "labels": ["chatgpt", "enhancement"],
+   "body": "src/league/leaguesetup.cpp cria sempre 4 ligas de 8 times com nomes, siglas e cores fixos no código (kLeagueNames, kTeamNames[4][8]). Ler ligas e times do banco (ou de arquivos) para aceitar qualquer quantidade, e permitir criar uma liga nova pelo menu.\n\nOrigem: pedido do dono (2026-12-02): tudo ilimitado, sempre podendo criar ou adicionar mais. Levantamento em docs/colaboracao/relatorios/2026-12-02-claude-estadios.md."},
+  {"title": "Seleções nacionais", "labels": ["chatgpt", "enhancement"],
+   "body": "players.nationalteam_id existe no banco, mas nada usa; a opção \"National teams\" da escolha de times está comentada. Criar seleções (quantas o dono quiser), convocar jogadores pela nacionalidade e permitir jogar com elas na partida rápida.\n\nOrigem: pedido do dono (2026-12-02): tudo ilimitado, sempre podendo criar ou adicionar mais. Levantamento em docs/colaboracao/relatorios/2026-12-02-claude-estadios.md."},
+  {"title": "Criar países, ligas e clubes dentro do jogo", "labels": ["chatgpt", "enhancement"],
+   "body": "Hoje não há editor no jogo para país, liga ou seleção (o PR #2 traz um editor de clubes/uniformes em Python, fora do jogo). Um editor no menu, sem número máximo, gravando no banco.\n\nOrigem: pedido do dono (2026-12-02): tudo ilimitado, sempre podendo criar ou adicionar mais. Levantamento em docs/colaboracao/relatorios/2026-12-02-claude-estadios.md."},
+  {"title": "Liga personalizada da carreira com qualquer número de divisões", "labels": ["chatgpt", "enhancement"],
+   "body": "careerpages.cpp força 2 divisões ao criar a liga personalizada. Deixar o jogador escolher quantas divisões e quantos times por divisão.\n\nOrigem: pedido do dono (2026-12-02): tudo ilimitado, sempre podendo criar ou adicionar mais. Levantamento em docs/colaboracao/relatorios/2026-12-02-claude-estadios.md."},
+  {"title": "Estádio de cada clube (jogar em casa)", "labels": ["chatgpt", "enhancement"],
+   "body": "Clubes não têm estádio. Guardar o id do estádio (pasta em media/objects/stadiums/) no clube e, antes da partida, gravar o do mandante em match_stadium. Contrato na DIVISAO-DE-TRABALHO, Pontos de contato. A lista de estádios vem de StadiumCatalog::List().\n\nOrigem: pedido do dono (2026-12-02): tudo ilimitado, sempre podendo criar ou adicionar mais. Levantamento em docs/colaboracao/relatorios/2026-12-02-claude-estadios.md."},
+  {"title": "Ler estádios em glTF/OBJ exportados do Blender", "labels": ["claude", "enhancement"],
+   "body": "O jogo só lê .ase (3ds Max ASCII). Aceitar glTF 2.0 ou OBJ para que qualquer estádio feito no Blender entre direto, sem conversão.\n\nOrigem: pedido do dono (2026-12-02): tudo ilimitado, sempre podendo criar ou adicionar mais. Levantamento em docs/colaboracao/relatorios/2026-12-02-claude-estadios.md."},
+  {"title": "Pasta de mods para estádios do usuário", "labels": ["claude", "enhancement"],
+   "body": "Hoje os estádios só são procurados em media/ ao lado do executável. Procurar também numa pasta do usuário, para adicionar estádios sem mexer na instalação.\n\nOrigem: pedido do dono (2026-12-02): tudo ilimitado, sempre podendo criar ou adicionar mais. Levantamento em docs/colaboracao/relatorios/2026-12-02-claude-estadios.md."}
 ]

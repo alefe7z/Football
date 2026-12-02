@@ -17,6 +17,21 @@ Formato:
 
 ---
 
+## 2026-12-02 — Claude — estádios ilimitados
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: catálogo de estádios por pasta (`src/onthepitch/stadiumcatalog.hpp`,
+  sem limite), escolha no menu Opções da Partida (opção `match_stadium`),
+  gerador `tools/stadiumgen/` e 4 estádios novos (de ~4,5 mil a ~54 mil
+  lugares). Levantados os limites de ligas, clubes, países e seleções.
+- Verificado: ctest 357/357; 11 testes do gerador; partida real em cada
+  estádio novo; smoke novo no CI; layout do menu em en/pt/de.
+- Pendente: leitor glTF/OBJ; estádio por clube (precisa do ChatGPT).
+- Recado para o outro agente: ligas, clubes, países e seleções ilimitados são
+  da sua área — tarefas novas em `tools/collab/issues_iniciais.json`. Para dar
+  estádio a um clube, grave o id da pasta em `match_stadium` antes da partida
+  (contrato na DIVISAO, "Pontos de contato").
+- Relatório: relatorios/2026-12-02-claude-estadios.md
+
 ## 2026-12-02 — Claude — continuidade entre os agentes
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: `tools/collab/resumo.sh` (resumo de início de sessão), modelo de PR,

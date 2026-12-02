@@ -464,6 +464,10 @@ protected:
   // Chapéu in flight: who lifted the ball, and when (see RegisterFlick).
   Player* flickPlayer = nullptr;
   unsigned long nextChapeuDrill_ms = 0;  // menu_smoke_chapeu_drill_ms
+  std::string stadiumName;               // the stadium this match is played in
+
+public:
+  const std::string& GetStadiumName() const { return stadiumName; }
   unsigned long flickTime_ms = 0;
 
 public:
