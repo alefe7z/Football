@@ -17,6 +17,22 @@ Formato:
 
 ---
 
+## 2026-12-04 — Claude — o jogo passa para o Godot
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: projeto `godot/` (Godot 4.7.2, GDScript) com partida jogável:
+  gramado e linhas oficiais em shader, gols com rede, estádio do Blender,
+  22 jogadores do Tripo com uniforme por shader, bola com física, controles,
+  IA, regras e placar; pipeline Blender → Godot em `tools/blender/`.
+- Verificado: 33 testes sem tela; partidas automáticas com prints; job novo
+  do Godot no CI.
+- Pendente: animações de verdade (retarget no Blender), rostos/cabelos,
+  impedimento/faltas, menus.
+- Recado para o outro agente: o dono decidiu refazer o jogo no Godot, e você
+  também passa para lá: menus, liga, carreira, editor e banco de dados em
+  `godot/scenes/menus/` e `godot/scripts/{menus,league,career,data}/` (veja a
+  divisão de trabalho, "No Godot"). Leia `godot/README.md` e `AGENTS.md`.
+- Relatório: relatorios/2026-12-04-claude-godot.md
+
 ## 2026-12-02 — Claude — jogadores 3D realistas (MakeHuman)
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: corpo novo dos jogadores e árbitros (747 → 27 mil triângulos, rosto,

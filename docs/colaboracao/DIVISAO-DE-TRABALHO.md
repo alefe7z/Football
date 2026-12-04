@@ -20,6 +20,23 @@ Proposta inicial. O dono do projeto pode mudar qualquer linha.
 | Build, CI e empacotamento | `CMakeLists.txt`, `sources.cmake`, `.github/`, `scripts/` | Compartilhado | Só adicionar linhas |
 | Documentação de colaboração | `docs/colaboracao/` | Compartilhado | |
 
+## No Godot (`godot/`, desde 2026-12-04)
+
+O jogo está sendo refeito no Godot com arte do Blender (decisão do dono). A
+divisão continua a mesma:
+
+| Área no Godot | Quem | Onde |
+| --- | --- | --- |
+| Partida 3D, bola, física, IA dos jogadores, animação, câmera, gráficos, shaders | Claude | `godot/scripts/match/`, `godot/shaders/`, `godot/tests/` |
+| Pipeline Blender → Godot (jogadores, estádios, animações) | Claude | `tools/blender/`, `godot/art/`, `art/` |
+| Menus, telas, liga, carreira, copas, editor de conteúdo, banco de dados, idiomas | ChatGPT | `godot/scenes/menus/`, `godot/scripts/menus/`, `godot/scripts/league/`, `godot/scripts/career/`, `godot/scripts/data/` |
+| Controles (`godot/scripts/core/controls.gd`), `project.godot` | os dois | só acrescentar; avisar no diário |
+
+Ponto de contato: a partida (`godot/scenes/match.tscn`, classe `Match`) vai
+receber os dois times (nome, sigla, cores, jogadores) de quem chamar a cena; o
+resultado sai por um sinal quando o jogo acaba. O ChatGPT monta os menus em
+volta disso.
+
 ## Pontos de contato entre as áreas
 
 Quando uma área depende da outra, a interface fica registrada aqui para ninguém

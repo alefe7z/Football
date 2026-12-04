@@ -56,6 +56,25 @@ cd build && ../tests/run_menu_smoke.sh ./gameplayfootball ../data/menu_smoke_ful
 config file they are given: restore `data/menu_smoke_*.config` with `git checkout`
 before committing.
 
+## The Godot game (`godot/`)
+
+The game is being rebuilt in Godot 4.7.2 (GDScript), with art made and prepared
+in Blender; see [godot/README.md](godot/README.md). The C++ game keeps working
+until the Godot one catches up.
+
+```bash
+godot --headless --path godot --import
+godot --headless --path godot -s res://tests/run_tests.gd
+GF_AUTOPLAY=1 GF_CAPTURE_DIR=/tmp/prints GF_QUIT_AFTER=60 godot --path godot
+```
+
+- Art sources go in `art/`; Godot-ready files in `godot/art/`, produced by the
+  scripts in `tools/blender/` (never edit exported `.glb` files by hand).
+- Files received from outside (models, textures) are opened in Blender inside
+  a sandbox first (`tools/animconvert/run_sandboxed.sh` shows how).
+- GDScript: typed variables (`var x: float`), tabs, one class per file
+  (`class_name`), comments in Portuguese for the owner.
+
 ## Conventions
 
 - C++17, `.clang-format` at the root; format only the lines you touch.

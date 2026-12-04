@@ -141,3 +141,13 @@ desempenho numa partida automática. Faltam: textura de rosto, cabelos novos,
 iluminação PBR e rostos variados.
 Detalhes: [relatorios/2026-12-02-claude-jogadores-3d.md](relatorios/2026-12-02-claude-jogadores-3d.md).
 
+## Godot (novo, 2026-12-04)
+
+Decisão do dono: o jogo está sendo refeito no **Godot 4.7** (GDScript), com a
+arte feita no **Blender**. O projeto fica em `godot/` (veja `godot/README.md`);
+o jogo em C++ continua funcionando até o novo alcançá-lo. Primeira entrega:
+partida jogável (campo, estádio, 22 jogadores do Tripo com uniforme por shader,
+bola com física, controles, IA, regras, placar). Falta: animações de captura
+(retarget no Blender), rostos variados, impedimento e faltas, menus (ChatGPT).
+Detalhes: [relatorios/2026-12-04-claude-godot.md](relatorios/2026-12-04-claude-godot.md).
+

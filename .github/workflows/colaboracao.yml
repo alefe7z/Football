@@ -30,7 +30,7 @@ jobs:
           changed=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
           echo "Changed files:"
           echo "$changed"
-          if ! echo "$changed" | grep -qE '^(src|tools|tests|data|CMakeLists\.txt|sources\.cmake)'; then
+          if ! echo "$changed" | grep -qE '^(src|tools|tests|data|godot|art|CMakeLists\.txt|sources\.cmake)'; then
             echo "No game, tool, test or data changes: no diary entry needed."
             exit 0
           fi
