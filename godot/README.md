@@ -46,9 +46,12 @@ O jogador controlado tem um anel amarelo nos pés.
   fim de jogo; placar e relógio.
 - Câmera de TV na lateral (e uma câmera de perto, para conferência).
 
-**Provisório:** a animação dos jogadores é feita por código (só as pernas).
-A próxima etapa traz as animações de captura de movimento do jogo antigo,
-transferidas no Blender para o esqueleto do modelo.
+- 24 animações de captura de movimento (as do jogo antigo), transferidas no
+  Blender para o rig do modelo: parado, trote, sprint, condução, passe curto,
+  passe, lançamento, chute parado e correndo, domínio, peito, cabeceio (com e
+  sem salto), carrinho, lateral, goleiro (segurar, bola alta, mergulho baixo e
+  alto), levantar, comemorações e tristeza. O ritmo da corrida acompanha a
+  velocidade do jogador.
 
 ## Pastas
 
@@ -78,6 +81,19 @@ Máscara do uniforme (onde entram as cores do time):
 python3 tools/blender/make_kit_mask.py textura.jpg godot/art/players/player_01_kit_mask.png 1024
 ```
 
+Animações (as de `data/media/animations`, listadas em
+`tools/blender/animations.json`) no rig do jogador:
+
+```bash
+python3 tools/blender/game_anims.py tools/blender/animations.json data/media/animations /tmp/anims
+blender -b --factory-startup -P tools/blender/retarget_anims.py -- godot/art/players/player_01.glb /tmp/anims godot/art/players/player_01.glb
+```
+
+Para acrescentar uma animação, ponha uma linha no `animations.json` (nome,
+arquivo `.anim`, se repete) e rode os dois comandos. Animações novas feitas à
+mão no Blender também servem: cada ação do esqueleto vira uma animação no
+Godot com o mesmo nome.
+
 Estádio do gerador (`tools/stadiumgen`) para o Godot:
 
 ```bash
@@ -101,4 +117,5 @@ GF_AUTOPLAY=1 GF_CAPTURE_DIR=/tmp/prints GF_CAPTURE_INTERVAL=2 GF_QUIT_AFTER=60 
 ```
 
 `GF_CAMERA=close` usa a câmera de perto. Conferência das poses:
-`godot --path godot res://tests/pose_test.tscn` (com `GF_POSE_OUT=arquivo.png`).
+`godot --path godot res://tests/pose_test.tscn` (com `GF_POSE_OUT=arquivo.png`;
+`GF_POSES="shot:0.2,header:0.3"` escolhe animação e instante).

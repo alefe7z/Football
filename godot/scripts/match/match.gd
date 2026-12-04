@@ -22,6 +22,7 @@ var kickoff_team: Team
 var human_player: FootballPlayer
 var _cooldown := {}                   # jogador -> tempo até poder dominar
 var _decision := {}                   # jogador (IA com a bola) -> tempo até decidir
+var _throw_taker: FootballPlayer = null  # quem cobra o lateral (passe vira arremesso)
 var _hud: Label
 var _message: Label
 var _rng := RandomNumberGenerator.new()
@@ -85,6 +86,7 @@ func _restart(team: Team, at: Vector3, label: String) -> void:
 			signf(at.z) * 0.5 if label == "Lateral" else 0.0)
 	taker.velocity = Vector3.ZERO
 	_give(taker)
+	_throw_taker = taker if label == "Lateral" else null
 
 
 func _give(p: FootballPlayer) -> void:
@@ -121,6 +123,9 @@ func _physics_process(delta: float) -> void:
 				for p in t.players:
 					p.steer(Vector3.ZERO, delta, 0.0)
 	ball.step(delta)
+	for t in [home, away]:
+		for p in t.players:
+			p.with_ball = ball.holder == p
 	_update_hud()
 
 
@@ -243,8 +248,10 @@ func _keeper_catch() -> void:
 		var coming: bool = ball.velocity.x * -t.attack > 3.0
 		if to_ball.length() < 2.2 and ball.position.y < 2.6 and absf(ball.position.x - own_goal_x) < 18.0 \
 				and (coming or ball.velocity.length() < 6.0) and _cooldown.get(gk, 0.0) <= 0.0:
+			var high := ball.position.y > 1.6
+			var wide := absf(to_ball.z) > 1.2 and ball.velocity.length() > 10.0
 			_give(gk)
-			gk.kick_timer = 0.0
+			gk.play_action("gk_dive" if wide else ("gk_high" if high else "gk_catch"))
 			_decision[gk] = 1.4
 			return
 
@@ -423,7 +430,15 @@ func _pass(p: FootballPlayer, aim: Vector3, through: bool, lob: bool) -> void:
 	else:
 		v = flat.normalized() * clampf(7.0 + dist * 0.55, 9.0, 24.0)
 	p.face(flat, 1.0)
-	p.kick_timer = 0.35
+	if p == _throw_taker:
+		p.play_action("throw_in", 1.0, 0.13)
+	elif lob or dist > 30.0:
+		p.play_action("long_pass", 1.0, 0.17)
+	elif dist < 12.0:
+		p.play_action("pass_short", 1.0, 0.03)
+	else:
+		p.play_action("pass", 1.0, 0.17)
+	_throw_taker = null
 	ball.kick(v, Vector3.ZERO, p)
 	_cooldown[p] = RETAKE_DELAY
 
@@ -437,7 +452,8 @@ func _shoot(p: FootballPlayer, side: float) -> void:
 	var power := _rng.randf_range(23.0, 29.0)
 	var v := dir * power + Vector3.UP * (0.08 * (target - p.position).length())
 	p.face(dir, 1.0)
-	p.kick_timer = 0.35
+	var running := Vector2(p.velocity.x, p.velocity.z).length() > 5.0
+	p.play_action("shot_run" if running else "shot", 1.0, 0.07)
 	ball.kick(v, Vector3(0, _rng.randf_range(-25.0, 25.0), 0), p)
 	_cooldown[p] = RETAKE_DELAY
 

@@ -17,6 +17,20 @@ Formato:
 
 ---
 
+## 2026-12-04 — Claude — animações no rig do jogador (Blender)
+- Branch: `claude/tender-pasteur-85r9js`
+- Feito: 24 animações de captura do jogo antigo transferidas no Blender para o
+  rig Mixamo do modelo do Tripo (`tools/blender/game_anims.py`,
+  `retarget_anims.py`, lista em `animations.json`) e tocadas no Godot por
+  `AnimationPlayer`: parado, trote, sprint, condução, passes, chutes,
+  cabeceio, carrinho, lateral, defesas do goleiro, comemorações.
+- Verificado: 33 testes; conferência das poses; partidas automáticas com prints
+  (TV e de perto).
+- Pendente: usar cabeceio, domínio, carrinho e mergulho alto na IA; rostos e
+  cabelos; impedimento e faltas.
+- Recado para o outro agente: animação nova = linha no `animations.json` (ou
+  ação feita à mão no Blender); o nome da ação é o nome no Godot.
+
 ## 2026-12-04 — Claude — o jogo passa para o Godot
 - Branch: `claude/tender-pasteur-85r9js`
 - Feito: projeto `godot/` (Godot 4.7.2, GDScript) com partida jogável:
