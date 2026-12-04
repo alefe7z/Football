@@ -1,0 +1,13 @@
+[skeleton] 0 body 0.000000 0.000000 0.960000
+[skeleton] 1 middle 0.000000 0.000000 1.110000
+[skeleton] 2 neck 0.000000 -0.240033 1.549641
+[skeleton] 3 left_shoulder 0.160000 -0.213421 1.540060
+[skeleton] 4 left_elbow 0.352714 -0.126762 1.286384
+[skeleton] 5 right_shoulder -0.160000 -0.213421 1.540060
+[skeleton] 6 right_elbow -0.352714 -0.126762 1.286384
+[skeleton] 7 left_thigh 0.087000 -0.000000 0.950000
+[skeleton] 8 left_knee 0.204176 -0.197330 0.598246
+[skeleton] 9 left_ankle 0.235260 0.051037 0.234175
+[skeleton] 10 right_thigh -0.087000 -0.000000 0.950000
+[skeleton] 11 right_knee -0.204176 -0.197330 0.598246
+[skeleton] 12 right_ankle -0.235260 0.051037 0.234176

@@ -1,7 +1,9 @@
 #include "matchoptions.hpp"
 
+#include <algorithm>
 #include <cmath>
 
+#include "../../onthepitch/stadiumcatalog.hpp"
 #include "../pagefactory.hpp"
 #include "main.hpp"
 #include "onthepitch/matchduration.hpp"
@@ -56,6 +58,34 @@ MatchOptionsPage::MatchOptionsPage(Gui2WindowManager* windowManager, const Gui2P
   matchDurationSlider->AddHelperValue(Vector3(80, 80, 250), TR("settings_factory_default"),
                                       MatchDurationSliderFromMinutes(kDefaultMatchDurationMinutes));
 
+  // Drawn match: play on to penalties (and optionally extra time first).
+  knockoutButton = new Gui2Button(windowManager, "matchoptions_button_knockout", 0, 0, 46, 3.5,
+                                  TR("match_knockout"));
+  knockoutMode = std::clamp(GetConfiguration()->GetInt("match_knockout", 0), 0, 2);
+  UpdateKnockoutCaption();
+  knockoutButton->sig_OnClick.connect([this](...) {
+    knockoutMode = (knockoutMode + 1) % 3;
+    UpdateKnockoutCaption();
+  });
+
+  // Stadium: "random" or any stadium folder found (no fixed list).
+  stadiumChoices.emplace_back(StadiumCatalog::kRandom, TR("match_stadium_random"));
+  for (const auto& stadium : StadiumCatalog::List("."))
+    stadiumChoices.emplace_back(stadium.id, stadium.name);
+  const std::string savedStadium =
+      GetConfiguration()->Get("match_stadium", StadiumCatalog::kDefaultStadium);
+  for (std::size_t i = 0; i < stadiumChoices.size(); i++) {
+    if (stadiumChoices[i].first == savedStadium)
+      stadiumChoice = i;
+  }
+  stadiumButton = new Gui2Button(windowManager, "matchoptions_button_stadium", 0, 0, 46, 3.5,
+                                 TR("match_stadium"));
+  UpdateStadiumCaption();
+  stadiumButton->sig_OnClick.connect([this](...) {
+    stadiumChoice = (stadiumChoice + 1) % stadiumChoices.size();
+    UpdateStadiumCaption();
+  });
+
   buttonStart =
       new Gui2Button(windowManager, "matchoptions_button_start", 0, 0, 46, 3.5, TR("match_start"));
   Gui2Button* buttonBack =
@@ -81,8 +111,10 @@ MatchOptionsPage::MatchOptionsPage(Gui2WindowManager* windowManager, const Gui2P
 
   grid->AddView(difficultySlider, 0, 0);
   grid->AddView(matchDurationSlider, 1, 0);
-  grid->AddView(buttonStart, 2, 0);
-  grid->AddView(buttonBack, 3, 0);
+  grid->AddView(knockoutButton, 2, 0);
+  grid->AddView(stadiumButton, 3, 0);
+  grid->AddView(buttonStart, 4, 0);
+  grid->AddView(buttonBack, 5, 0);
   grid->UpdateLayout(0.5);
 
   frame->AddView(grid);
@@ -105,6 +137,16 @@ void MatchOptionsPage::UpdateMatchDurationCaption() {
   matchDurationSlider->SetValueText(TRF("match_duration_minutes_value", {std::to_string(minutes)}));
 }
 
+void MatchOptionsPage::UpdateKnockoutCaption() {
+  static const char* kModeKeys[] = {"match_knockout_off", "match_knockout_penalties",
+                                    "match_knockout_extratime"};
+  knockoutButton->SetCaption(TR("match_knockout") + ": " + TR(kModeKeys[knockoutMode]));
+}
+
+void MatchOptionsPage::UpdateStadiumCaption() {
+  stadiumButton->SetCaption(TR("match_stadium") + ": " + stadiumChoices[stadiumChoice].second);
+}
+
 void MatchOptionsPage::UpdateDifficultyCaption() {
   difficultySlider->SetCaption(TR("match_difficulty"));
   difficultySlider->SetValueText(GetDifficultyName(difficultySlider->GetValue()));
@@ -124,6 +166,8 @@ void MatchOptionsPage::Process() {
 
 void MatchOptionsPage::GoLoadingMatchPage() {
   GetConfiguration()->Set("match_difficulty", difficultySlider->GetValue());
+  GetConfiguration()->SetInt("match_knockout", knockoutMode);
+  GetConfiguration()->Set("match_stadium", stadiumChoices[stadiumChoice].first);
   GetConfiguration()->Set("match_duration_minutes",
                           MatchDurationMinutesFromSlider(matchDurationSlider->GetValue()));
   GetConfiguration()->SaveFile(GetConfigFilename());

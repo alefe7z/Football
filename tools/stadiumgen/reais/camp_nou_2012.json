@@ -1,0 +1,36 @@
+{
+  "shape": "bowl",
+  "name": "Camp Nou (2012)",
+  "about": [
+    "Camp Nou, Barcelona, como era em 2012 (antes da reforma do Espai Barça, iniciada em 2023).",
+    "99.354 lugares, o maior estádio da Europa. Tigela de três anéis em volta de todo o campo; o terceiro anel fechou o estádio para a Copa de 1982.",
+    "Cobertura só sobre a tribuna principal (oeste), o lado das câmeras de TV; sem cobertura no resto.",
+    "Refletores em volta do alto do terceiro anel.",
+    "Cadeiras grená no 1º e no 3º anel e azuis no 2º (StadiumDB). MÉS QUE UN CLUB em letras amarelas sobre as cadeiras azuis da arquibancada leste, a lateral oposta à tribuna, que aparece na TV (Football Ground Guide; peças LEGO 10284). FC BARCELONA nas cadeiras da tribuna oeste; anel, linhas e cor desse letreiro são aproximados.",
+    "Assentos de 45 cm (bancos estreitos). Medidas estimadas: cerca de 250 x 220 m e 48 m de altura. O campo do jogo é 110 x 72 m (o real é 105 x 68 m)."
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Camp_Nou",
+    "https://stadiumdb.com/constructions/esp/camp_nou",
+    "https://www.fcbarcelona.com/en/camp-nou",
+    "https://footballgroundguide.com/leagues/europe-1/spain/fc-barcelona.html",
+    "https://www.brickfanatics.com/lego-12-things-you-didnt-know-about-camp-nou?market=uk"
+  ],
+  "plan": {"a": 72, "b": 54, "n_inner": 3.5, "n_outer": 2.4, "segments": 96},
+  "tiers": [
+    {"rows": 27, "depth": 0.78, "rise": 0.36, "front_wall": 1.5},
+    {"rows": 13, "depth": 0.78, "rise": 0.48, "front_wall": 1.1, "walkway": 1.5, "boxes_height": 3.0},
+    {"rows": 37, "depth": 0.70, "rise": 0.55, "front_wall": 1.1, "walkway": 1.5, "boxes_height": 3.5}
+  ],
+  "seat_width": 0.45,
+  "roof": {"inner_offset": 6, "height": 4.0, "lights": false, "sectors": [[240, 300]]},
+  "rim_lights": true,
+  "colors": {"wall": "#a50044", "boxes": "#1f2b3d", "roof": "#d9dcdf"},
+  "seats": {"tiers": [["#a50044"], ["#004d98"], ["#a50044"]], "occupancy": 0.6},
+  "banners": [
+    {"text": "MÉS QUE UN CLUB", "tier": 2, "sectors": [62, 118], "rows": [1, 13],
+     "color": "#edbb00", "background": "#004d98", "occupancy": 0.25},
+    {"text": "FC BARCELONA", "tier": 3, "sectors": [247, 293], "rows": [8, 30],
+     "color": "#edbb00", "background": "#a50044", "occupancy": 0.25}
+  ]
+}

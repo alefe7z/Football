@@ -111,6 +111,8 @@ contracts, and watch team morale and chemistry shape on-pitch performance.
 - Modern dark sports-themed UI with a vertical main menu and centered HUD.
 - 3D stadium rendering via OpenGL shaders — normal mapping, ambient
   occlusion, and widescreen (16:9 / 21:9) camera presets.
+- Unlimited stadiums: every folder in `data/media/objects/stadiums/` is a
+  stadium, picked in Match Options; `tools/stadiumgen/` builds new ones.
 - Spatial audio via OpenAL with a crowd that reacts to chances and goals.
 - HiDPI / Retina support and an in-game resolution selector.
 - Modular, testable C++17 codebase with target-based CMake.
@@ -312,6 +314,7 @@ Hold an action button to charge power; the gauge above the player shows it.
 |-------------|----------|---------|
 | One-two (pass, then run for the return) | **Q** + **S** | **LB** + **A** |
 | Chip shot | **Q** + **D** | **LB** + **X** |
+| Chapéu / flick over the opponent (lift it over him, run round to collect it) | **Q** + **A** | **LB** + **B** |
 | Finesse (placed) shot | **C** + **D** | **RT** + **X** |
 | Fake shot | **D**, then **S** before the kick | **X**, then **A** |
 | Super Cancel (manual movement, no auto-touches) | **E** + **C** | **RB** + **RT** |
@@ -479,6 +482,10 @@ advanced career modes are all marked done, with new ideas welcome.
 Known defects and missing features in match play and Career mode are listed by
 priority in **[docs/gap-list.md](docs/gap-list.md)**; it is the best place to
 pick up work.
+
+AI coding agents working on this repository follow **[AGENTS.md](AGENTS.md)**
+and the collaboration protocol, status report and AAA roadmap in
+**[docs/colaboracao/](docs/colaboracao/)** (Portuguese).
 
 > **Note on GitHub Issues:** the Issues tab on GitHub is **not active** for
 > this project, so bug reports and feature requests cannot be filed there.

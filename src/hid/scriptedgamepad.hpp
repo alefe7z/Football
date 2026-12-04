@@ -38,6 +38,7 @@ protected:
   unsigned long queryCount = 0;
   int actionTimer = 0;  // input reads remaining in the current action window
   int idleTimer = 0;    // input reads remaining in the idle gap in between
+  bool chapeu = false;  // perform the chapéu instead of short passes
 };
 
 #endif

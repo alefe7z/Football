@@ -17,6 +17,7 @@
 #include "../../AIsupport/AIfunctions.hpp"
 #include "../../match.hpp"
 #include "../../shotaim.hpp"
+#include "../../skillmoves.hpp"
 #include "../../team.hpp"
 #include "../player.hpp"
 #include "humanoid_utils.hpp"
@@ -203,6 +204,10 @@ void Humanoid::Process() {
                           0;  // .. 1 .. x .. x .. x .. 2 .. x .. x .. x ..
     }
 
+    // A goalkeeper committed to a dive reacts on every frame.
+    if (CastPlayer()->HasDivePlan())
+      frameNumPredicate = true;
+
     if (!frameNumPredicate)
       mayReQueue = false;
     // if (CastPlayer()->GetDebug()) printf("frameNumPredicate: %s\n", frameNumPredicate ? "true" :
@@ -315,6 +320,16 @@ void Humanoid::Process() {
     if (found) {
       startPos = spatialState.position;
       startAngle = spatialState.angle;
+
+      // A planned dive has started: the plan has done its job.
+      CastPlayer()->SetPlannedDiveInProgress(currentAnim->functionType == e_FunctionType_Deflect &&
+                                             CastPlayer()->HasDivePlan());
+      if (currentAnim->functionType == e_FunctionType_Deflect && CastPlayer()->HasDivePlan()) {
+        CastPlayer()->ClearDivePlan();
+        if (GetConfiguration()->GetBool("debug", false))
+          printf("[keeper] %s dives (%s)\n", CastPlayer()->GetPlayerData()->GetLastName().c_str(),
+                 currentAnim->anim->GetName().c_str());
+      }
 
       CalculatePredictedSituation(nextStartPos, nextStartAngle);
 
@@ -464,14 +479,33 @@ void Humanoid::Process() {
   }
   // ---------------------- / EXPERIMENTAL ------------------------------------------------
 
-  if (currentAnim->touchFrame == currentAnim->frameNum) {
+  // A planned dive was chosen before the ball's exact path was known: while
+  // the keeper is at full stretch, his hands and body cover a span around the
+  // touch point, so the save happens on whichever frame of that window the
+  // real ball passes close enough. The window is a few frames either side of
+  // the animation's touch frame.
+  bool plannedDiveTouch = false;
+  if (CastPlayer()->IsPlannedDiveInProgress() &&
+      currentAnim->functionType == e_FunctionType_Deflect && currentAnim->touchFrame != -1 &&
+      currentAnim->frameNum >= currentAnim->touchFrame - 5 &&
+      currentAnim->frameNum <= currentAnim->touchFrame + 8 && match->GetBallRetainer() == 0 &&
+      match->GetLastTouchTeamID() != team->GetID()) {
+    const float reach =
+        (match->GetBall()->Predict(0) - (currentAnim->touchPos + currentAnim->positionOffset))
+            .GetLength();
+    plannedDiveTouch = reach < 0.6f;
+  }
+
+  if (currentAnim->touchFrame == currentAnim->frameNum || plannedDiveTouch) {
+    if (plannedDiveTouch)
+      CastPlayer()->SetPlannedDiveInProgress(false);  // one touch per dive
     Vector3 desiredBallPosition;
     std::static_pointer_cast<FootballAnimationExtension>(
         currentAnim->anim->GetExtension("football"))
         ->GetTouchPos(currentAnim->touchFrame, desiredBallPosition);
     float desiredBallHeight = desiredBallPosition.coords[2];
 
-    float touchableDistance = 0.4f;
+    float touchableDistance = plannedDiveTouch ? 0.6f : 0.4f;
 
     float fullBallDistance =
         (match->GetBall()->Predict(0) - (currentAnim->touchPos + currentAnim->positionOffset))
@@ -498,6 +532,10 @@ void Humanoid::Process() {
     bumpyRideBias = clamp(bumpyRideBias - 0.001f, 0.0f, 1.0f);
     bumpyRideBias = curve(bumpyRideBias, 1.0f);
     bumpyRideBias = curve(bumpyRideBias, 0.5f);
+    // A keeper at full stretch gets a firm hand to it: a fingertip parry
+    // still turns the ball away instead of barely brushing it.
+    if (plannedDiveTouch)
+      bumpyRideBias *= 0.3f;
     Vector3 currentBallVec = match->GetBall()->GetMovement();
 
     if (fullBallDistance < touchableDistance &&
@@ -557,6 +595,61 @@ void Humanoid::Process() {
             GetTouchTypeForBodyPart(currentAnim->anim->GetVariable("touch_bodypart")));
         match->GetMatchData()->RecordBallTouch(team->GetID());
         CastPlayer()->UpdatePossessionStats(false);
+      }
+
+      else if (currentAnim->functionType == e_FunctionType_HighPass &&
+               (currentAnim->originatingCommand.modifier & e_PlayerCommandModifier_Flick)) {
+        // Chapéu: lift the ball over the opponent to land a few metres ahead.
+        // The player's touch and control decide how close he gets to the
+        // ideal arc; the launch is corrected against the ball's own physics
+        // prediction (drag, wind, a wet pitch) before the real touch.
+        const SkillMoves::FlickPlan plan = SkillMoves::PlanFlick(
+            SkillMoves::FlickSkill(CastPlayer()->GetStat("technical_dribble"),
+                                   CastPlayer()->GetStat("technical_ballcontrol"),
+                                   CastPlayer()->GetStat("physical_agility")),
+            random(0.0f, 1.0f), random(0.0f, 1.0f), random(0.0f, 1.0f));
+        Vector3 direction = currentAnim->originatingCommand.touchInfo.desiredDirection.Get2D();
+        if (CastPlayer()->GetExternalController() &&
+            CastPlayer()->GetExternalController()->GetDirection().Get2D().GetLength() > 0.1f)
+          direction = CastPlayer()->GetExternalController()->GetDirection().Get2D();
+        direction = direction.GetNormalized(spatialState.directionVec).GetRotated2D(plan.angle);
+
+        Ball* ball = match->GetBall();
+        ball->SetRotation(0, 0, 0, 1.0f);
+        float horizontal = 0.0f;
+        float vertical = 0.0f;
+        SkillMoves::BallisticLaunch(plan.distance, plan.apex, 0.11f, -9.81f, horizontal, vertical);
+        auto measure = [&](float h, float v, float& apex, float& distance) {
+          ball->SetMomentum(direction * h + Vector3(0, 0, v));
+          SkillMoves::MeasureArc([ball](int t_ms) { return ball->Predict(t_ms); }, 0.11f, 3000,
+                                 apex, distance);
+        };
+        SkillMoves::SolveLaunch(plan.distance, plan.apex, measure, horizontal, vertical);
+
+        Vector3 touchVec = direction * horizontal + Vector3(0, 0, vertical);
+        touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
+        ball->Touch(touchVec);
+        ball->SetRotation(0, 0, 0, 1.0f);
+        ball->TriggerBallTouchSound(0.25f);
+        team->SetLastTouchPlayer(CastPlayer(), e_TouchType_Intentional_Kicked);
+        match->RegisterFlick(CastPlayer());
+        if (GetConfiguration()->GetBool("debug", false)) {
+          // where the nearest opponent stands relative to the lift
+          Player* opponent = AI_GetClosestPlayer(match->GetTeam(abs(team->GetID() - 1)),
+                                                 spatialState.position, false);
+          float gap = 0.0f;
+          float inFront = 0.0f;
+          if (opponent) {
+            const Vector3 toOpponent = (opponent->GetPosition() - spatialState.position).Get2D();
+            gap = toOpponent.GetLength();
+            inFront = toOpponent.GetNormalized(0).GetDotProduct(direction);
+          }
+          printf(
+              "[skill] chapeu by %s: %.1f m ahead, %.1f m high; nearest opponent %.1f m away, "
+              "%s\n",
+              CastPlayer()->GetPlayerData()->GetLastName().c_str(), plan.distance, plan.apex, gap,
+              inFront > 0.7f ? "in front" : (inFront > 0.0f ? "to the side" : "behind"));
+        }
       }
 
       else if (currentAnim->functionType == e_FunctionType_ShortPass ||
@@ -656,7 +749,9 @@ void Humanoid::Process() {
         team->SetLastTouchPlayer(
             CastPlayer(),
             GetTouchTypeForBodyPart(currentAnim->anim->GetVariable("touch_bodypart")));
-        match->GetMatchData()->AddPassAttempt(team->GetID());
+        // Shootout kicks are not part of the match statistics.
+        if (match->GetMatchPhase() != e_MatchPhase_Penalties)
+          match->GetMatchData()->AddPassAttempt(team->GetID());
         if (currentAnim->functionType == e_FunctionType_ShortPass &&
             (currentAnim->originatingCommand.modifier & e_PlayerCommandModifier_OneTwo)) {
           team->GetController()->ApplyAttackingRun(CastPlayer());
@@ -701,11 +796,13 @@ void Humanoid::Process() {
         team->SetLastTouchPlayer(
             CastPlayer(),
             GetTouchTypeForBodyPart(currentAnim->anim->GetVariable("touch_bodypart")));
-        match->GetMatchData()->AddShot(team->GetID());
+        const bool countShot = match->GetMatchPhase() != e_MatchPhase_Penalties;
+        if (countShot)
+          match->GetMatchData()->AddShot(team->GetID());
         match->AddExcitementBoost(0.35f, 2000);
 
         // Detect shots on target via linear trajectory projection toward opposing goal
-        {
+        if (countShot) {
           Vector3 ballPos = match->GetBall()->Predict(0);
           float goalX = pitchHalfW * -team->GetSide();
           float dx = goalX - ballPos.coords[0];
@@ -1401,12 +1498,15 @@ bool Humanoid::SelectAnim(const PlayerCommand& command, e_InterruptAnim localInt
                           bool preferPassAndShot) {  // returns false on no applicable anim found
   assert(command.desiredDirection.coords[2] == 0.0f);
 
-  // optimizations
+  // optimizations (skipped for a planned dive: it is chosen against the plan,
+  // not against the keeper's delayed picture of the ball)
 
+  const bool plannedDive =
+      command.desiredFunctionType == e_FunctionType_Deflect && CastPlayer()->HasDivePlan();
   if (command.desiredFunctionType != e_FunctionType_Movement &&
       command.desiredFunctionType != e_FunctionType_Trip &&
       command.desiredFunctionType != e_FunctionType_Special &&
-      command.desiredFunctionType != e_FunctionType_Sliding) {
+      command.desiredFunctionType != e_FunctionType_Sliding && !plannedDive) {
     if ((currentMentalImage->GetBallPrediction(200).Get2D() - spatialState.position).GetLength() >
         ballDistanceOptimizeThreshold) {
       return false;
@@ -1629,6 +1729,13 @@ bool Humanoid::SelectAnim(const PlayerCommand& command, e_InterruptAnim localInt
         (currentMentalImage->GetBallPrediction(180) - currentMentalImage->GetBallPrediction(120))
             .GetRotated2D(-spatialState.angle)
             .GetNormalized(Vector3(0));  // todo: proper prediction time
+    if (command.desiredFunctionType == e_FunctionType_Deflect && CastPlayer()->HasDivePlan()) {
+      const unsigned long now = match->GetActualTime_ms();
+      query.incomingBallDirection = (CastPlayer()->GetDivePlanBallPosition(now + 180) -
+                                     CastPlayer()->GetDivePlanBallPosition(now + 120))
+                                        .GetRotated2D(-spatialState.angle)
+                                        .GetNormalized(Vector3(0));
+    }
   }
 
   /*
@@ -2062,6 +2169,17 @@ bool Humanoid::SelectAnim(const PlayerCommand& command, e_InterruptAnim localInt
       command.desiredFunctionType == e_FunctionType_Trip ||
       command.desiredFunctionType == e_FunctionType_Special) {
     selectedAnimID = *dataSet.begin();
+    // Special animations (celebrations) that match the same situation are
+    // interchangeable: pick one at random so added animations bring variety.
+    if (command.desiredFunctionType == e_FunctionType_Special && dataSet.size() > 1) {
+      const int pick = std::min(static_cast<int>(dataSet.size()) - 1,
+                                static_cast<int>(random(0.0f, static_cast<float>(dataSet.size()))));
+      selectedAnimID = dataSet.at(pick);
+    }
+    if (command.desiredFunctionType == e_FunctionType_Special &&
+        GetConfiguration()->GetBool("debug", false) && command.specialVar1 != 3)
+      printf("[anim] %s celebrates: %s\n", CastPlayer()->GetPlayerData()->GetLastName().c_str(),
+             anims->GetAnim(selectedAnimID)->GetName().c_str());
     Animation* nextAnim = anims->GetAnim(selectedAnimID);
     Vector3 desiredMovement = command.desiredDirection * command.desiredVelocityFloat;
     if (command.desiredDirection.coords[2] != 0.0f) {
@@ -2505,6 +2623,10 @@ signed int Humanoid::GetBestCheatableAnimID(
 
   Vector3 dud;
 
+  // A goalkeeper committed to a dive picks his save against the planned ball
+  // (goalkeeperdive.hpp); whether he touches it is decided by the real ball.
+  const bool useDivePlan = functionType == e_FunctionType_Deflect && CastPlayer()->HasDivePlan();
+
   bool found = false;
   while (iter != sortedDataSet.end() && found == false) {
     Animation* anim = anims->GetAnim(*iter);
@@ -2569,7 +2691,7 @@ signed int Humanoid::GetBestCheatableAnimID(
       // animTouchFrame, touchIDs[touchNum], touchNum, totalTouches, defaultTouchFrame);
 
       // out of bounds?
-      if (match->GetBallRetainer() != player) {
+      if (match->GetBallRetainer() != player && !useDivePlan) {
         Vector3 absBallPos = match->GetBall()->Predict(animTouchFrame * 10);
         if (fabs(absBallPos.coords[0]) > pitchHalfW + lineHalfW + 0.11f ||
             fabs(absBallPos.coords[1]) > pitchHalfH + lineHalfW + 0.11f) {
@@ -2589,10 +2711,17 @@ signed int Humanoid::GetBestCheatableAnimID(
           animTouchFrame);  // already anim space so no: .GetRotated2D(-spatialState.angle);
 
       Vector3 ballPos, ballMovement;
-      ballPos = currentMentalImage->GetBallPrediction(animTouchFrame * 10);
-      ballMovement = (currentMentalImage->GetBallPrediction(animTouchFrame * 10 + 10) -
-                      currentMentalImage->GetBallPrediction(animTouchFrame * 10)) *
-                     100.0f;
+      if (useDivePlan) {
+        const unsigned long touchTime_ms = match->GetActualTime_ms() + animTouchFrame * 10;
+        ballPos = CastPlayer()->GetDivePlanBallPosition(touchTime_ms);
+        ballMovement =
+            (CastPlayer()->GetDivePlanBallPosition(touchTime_ms + 10) - ballPos) * 100.0f;
+      } else {
+        ballPos = currentMentalImage->GetBallPrediction(animTouchFrame * 10);
+        ballMovement = (currentMentalImage->GetBallPrediction(animTouchFrame * 10 + 10) -
+                        currentMentalImage->GetBallPrediction(animTouchFrame * 10)) *
+                       100.0f;
+      }
       ballPos = (ballPos - spatialState.position).GetRotated2D(-spatialState.angle);
       ballMovement = ballMovement.GetRotated2D(-spatialState.angle);
 
@@ -2776,7 +2905,9 @@ signed int Humanoid::GetBestCheatableAnimID(
   }
 
   if (found) {
-    touchPos_ret = currentMentalImage->GetBallPrediction(animTouchFrame_ret * 10);
+    touchPos_ret = useDivePlan ? CastPlayer()->GetDivePlanBallPosition(match->GetActualTime_ms() +
+                                                                       animTouchFrame_ret * 10)
+                               : currentMentalImage->GetBallPrediction(animTouchFrame_ret * 10);
 
     fullActionSmuggle_ret = bestActionSmuggleVec2D.GetRotated2D(spatialState.angle);
     actionSmuggle_ret = fullActionSmuggle_ret;

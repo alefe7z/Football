@@ -1,0 +1,46 @@
+name: Colaboracao
+
+# Every pull request that changes the game, its tools, tests or data must add
+# an entry to docs/colaboracao/DIARIO.md, so the next agent (Claude or
+# ChatGPT) always finds out what was done. Documentation-only and CI-only
+# pull requests are exempt.
+
+on:
+  pull_request:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: read
+
+jobs:
+  diary-entry:
+    name: Diary entry for code changes
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Require a DIARIO.md entry
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
+          echo "Changed files:"
+          echo "$changed"
+          if ! echo "$changed" | grep -qE '^(src|tools|tests|data|godot|art|CMakeLists\.txt|sources\.cmake)'; then
+            echo "No game, tool, test or data changes: no diary entry needed."
+            exit 0
+          fi
+          if ! echo "$changed" | grep -qx 'docs/colaboracao/DIARIO.md'; then
+            echo "::error file=docs/colaboracao/DIARIO.md::This pull request changes code or data but does not add an entry to docs/colaboracao/DIARIO.md. Add one at the top (see the format in that file) so the other agent knows what was done."
+            exit 1
+          fi
+          added=$(git diff "$BASE_SHA"..."$HEAD_SHA" -- docs/colaboracao/DIARIO.md | grep -cE '^\+## [0-9]{4}-[0-9]{2}-[0-9]{2}' || true)
+          if [ "$added" -eq 0 ]; then
+            echo "::error file=docs/colaboracao/DIARIO.md::DIARIO.md was edited but no new '## AAAA-MM-DD — agente — assunto' entry was added."
+            exit 1
+          fi
+          echo "Diary entries added: $added"

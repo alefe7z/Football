@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "master", "copilot/**", "claude/**", "cursor/**" ]
+    branches: [ "main", "master", "copilot/**", "claude/**", "cursor/**", "chatgpt/**", "codex/**" ]
   pull_request:
     branches: [ "main", "master" ]
 
@@ -139,6 +139,44 @@ jobs:
             "[menu-smoke] Main menu ready, opening Quick Match" \
             "[menu-smoke] Full match complete:" \
             "[menu-smoke] Full-match verification succeeded, quitting test run"
+
+      - name: Smoke test Penalty Shootout (full match)
+        run: |
+          cd build
+          ../tests/run_menu_smoke.sh ./gameplayfootball "${GITHUB_WORKSPACE}/data/menu_smoke_shootout.config" 480 \
+            "[shootout] started" \
+            "[shootout] decided" \
+            "[menu-smoke] Penalty shootout:" \
+            "[menu-smoke] Full-match verification succeeded, quitting test run"
+
+      - name: Smoke test Goal Celebration (forced goal, converted animations load)
+        run: |
+          cd build
+          ../tests/run_menu_smoke.sh ./gameplayfootball "${GITHUB_WORKSPACE}/data/menu_smoke_celebration.config" 420 \
+            "[menu-smoke] Forced goal for" \
+            "celebrates: media/animations/celebration/happy_extreme/" \
+            "[menu-smoke] Full-match verification succeeded, quitting test run"
+
+      - name: Smoke test Chapeu drill (scripted gamepad lifts the ball over a defender)
+        run: |
+          cd build
+          ../tests/run_menu_smoke.sh ./gameplayfootball "${GITHUB_WORKSPACE}/data/menu_smoke_chapeu.config" 600 \
+            "[menu-smoke] chapeu drill:" \
+            "[skill] chapeu by" \
+            "[menu-smoke] Full-match verification succeeded, quitting test run"
+
+      - name: Smoke test generated stadium (catalogue + menu choice)
+        run: |
+          cd build
+          ../tests/run_menu_smoke.sh ./gameplayfootball "${GITHUB_WORKSPACE}/data/menu_smoke_stadium.config" 60 \
+            "[stadium] colosso_do_norte (Colosso do Norte)" \
+            "[menu-smoke] Quick Match verification succeeded, quitting test run"
+
+      - name: Stadium generator tests
+        run: python3 -B -m unittest discover -s tools/stadiumgen/tests
+
+      - name: Player body tools tests
+        run: python3 -B -m unittest discover -s tools/bodytools/tests
 
       - name: Smoke test Gamepad Controls (full match)
         run: |
@@ -479,6 +517,31 @@ jobs:
           if-no-files-found: error
 
   # Task 5.1: build Doxygen HTML docs and upload as a CI artifact
+  godot:
+    name: Godot game (import + tests)
+    runs-on: ubuntu-22.04
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Godot (official build, SHA-512 checked)
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          file="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -sSLf -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          curl -sSLf -o "$file" "$base/$file"
+          grep " ${file}\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$file"
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+
+      - name: Import the project
+        run: godot --headless --path godot --import
+
+      - name: Tests
+        run: godot --headless --path godot -s res://tests/run_tests.gd
+
   docs:
     name: Generate Doxygen docs
     runs-on: ubuntu-22.04

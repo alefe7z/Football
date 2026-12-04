@@ -29,6 +29,9 @@ add_executable(gameplayfootball_math_tests
   onthepitch/gameplay_audit_test.cpp
   onthepitch/controls_audit_test.cpp
   onthepitch/pitch_sampling_test.cpp
+  onthepitch/skill_moves_test.cpp
+  onthepitch/stadium_catalog_test.cpp
+  onthepitch/vertex_dedup_test.cpp
 )
 
 target_include_directories(gameplayfootball_math_tests PRIVATE
@@ -48,6 +51,8 @@ gtest_discover_tests(gameplayfootball_math_tests
 # Velocity state machine unit tests (task 2.5)
 add_executable(gameplayfootball_velocity_tests
   onthepitch/velocity_state_test.cpp
+  onthepitch/penalty_shootout_test.cpp
+  onthepitch/goalkeeper_dive_test.cpp
 )
 
 target_include_directories(gameplayfootball_velocity_tests PRIVATE
@@ -163,4 +168,14 @@ if(TARGET blunted2)
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
   gtest_discover_tests(gameplayfootball_audio_tests
     DISCOVERY_MODE PRE_TEST WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+endif()
+
+# Animation converter (tools/animconvert): BVH parser hardening, retarget
+# accuracy against the game's own animations. Python standard library only.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME AnimConvert.PythonSuite
+    COMMAND ${Python3_EXECUTABLE} -B -m unittest discover
+            -s ${PROJECT_SOURCE_DIR}/tools/animconvert/tests
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endif()

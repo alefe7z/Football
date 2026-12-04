@@ -17,6 +17,7 @@
 #include "scene/objectfactory.hpp"
 #include "scene/objects/light.hpp"
 #include "scene/resources/soundbuffer.hpp"
+#include "stadiumcatalog.hpp"
 #include "utils/directoryparser.hpp"
 #include "utils/localization.hpp"
 #include "utils/splitgeometry.hpp"
@@ -201,7 +202,21 @@ Match::Match(MatchData* matchData, const std::vector<IHIDevice*>& controllers)
 
   boost::intrusive_ptr<Node> tmpStadiumNode;
   if (!SuperDebug()) {
-    tmpStadiumNode = loader.LoadObject(GetScene3D(), "media/objects/stadiums/test/test.object");
+    // Any folder under media/objects/stadiums with a stadium.object is a
+    // stadium (stadiumcatalog.hpp). match_stadium picks one by id, or
+    // "random"; the default is the original stadium.
+    const std::vector<StadiumCatalog::Stadium> stadiums = StadiumCatalog::List(".");
+    const StadiumCatalog::Stadium* stadium = StadiumCatalog::Choose(
+        stadiums, GetConfiguration()->Get("match_stadium", StadiumCatalog::kDefaultStadium),
+        random(0.0f, 1.0f));
+    const std::string stadiumObject =
+        stadium ? stadium->objectPath : "media/objects/stadiums/test/test.object";
+    stadiumName = stadium ? stadium->name : std::string();
+    Log(e_Notice, "Match", "Match", "Stadium: " + stadiumObject);
+    if (GetConfiguration()->GetBool("debug", false))
+      printf("[stadium] %s (%s), %zu available\n", stadium ? stadium->id.c_str() : "test",
+             stadiumName.c_str(), stadiums.size());
+    tmpStadiumNode = loader.LoadObject(GetScene3D(), stadiumObject);
     RandomizeAdboards(tmpStadiumNode);
   }
   if (SuperDebug())
@@ -781,6 +796,7 @@ void Match::ResetSituation(const Vector3& focusPos) {
   lastTouchTeamID = -1;
   lastGoalScorer = 0;
   bestPossessionTeamID = -1;
+  flickPlayer = nullptr;  // a chapéu cut short by a stoppage counts for nothing
 
   mentalImages.clear();
   possessionSideHistory->Clear();
@@ -1176,7 +1192,7 @@ void Match::Process() {
 
     // time
 
-    if (IsInPlay() && !IsInSetPiece()) {
+    if (IsInPlay() && !IsInSetPiece() && matchPhase != e_MatchPhase_Penalties) {
       matchTimeExact_ms +=
           MatchDurationGameTimeFromRealMilliseconds(10.0, matchDurationMinutes, matchTimeScale);
       matchTime_ms = static_cast<unsigned long>(matchTimeExact_ms);
@@ -1204,13 +1220,69 @@ void Match::Process() {
 
     // check for goals
 
+    // Automated runs only (menu_smoke_force_goal_ms): CPU against CPU rarely
+    // scores, so this puts the ball in the away goal once, credited to the
+    // home side's nearest attacker, to exercise goal handling and celebrations.
+    {
+      const int forceGoalAt_ms = GetConfiguration()->GetInt("menu_smoke_force_goal_ms", 0);
+      if (forceGoalAt_ms > 0 && !forcedGoalDone && IsInPlay() && !IsInSetPiece() &&
+          actualTime_ms >= static_cast<unsigned long>(forceGoalAt_ms)) {
+        forcedGoalDone = true;
+        const float side = static_cast<float>(teams[1]->GetSide());
+        Player* scorer = AI_GetClosestPlayer(teams[0].get(), Vector3(pitchHalfW * side, 0, 0),
+                                             false, teams[0]->GetGoalie());
+        if (scorer) {
+          teams[0]->SetLastTouchPlayer(scorer, e_TouchType_Intentional_Kicked);
+          ball->SetPosition(Vector3((pitchHalfW + 1.0f) * side, 0.5f, 0.4f));
+          ball->SetMomentum(Vector3(side * 2.0f, 0, 0));
+          printf("[menu-smoke] Forced goal for %s by %s\n",
+                 teams[0]->GetTeamData()->GetName().c_str(),
+                 scorer->GetPlayerData()->GetLastName().c_str());
+        }
+      }
+    }
+
+    // Automated runs only (menu_smoke_chapeu_drill_ms): every so often in the
+    // first half, put the ball at the feet of the home side's human player
+    // with the nearest opponent 2 m in front of him, so a scripted pad can
+    // try the chapéu against a real AI defender.
+    {
+      const int drillEvery_ms = GetConfiguration()->GetInt("menu_smoke_chapeu_drill_ms", 0);
+      const std::vector<HumanGamer*> gamers = teams[0]->GetHumanGamers();
+      Player* dribbler = gamers.empty() ? nullptr : gamers.front()->GetSelectedPlayer();
+      if (drillEvery_ms > 0 && dribbler && matchPhase == e_MatchPhase_1stHalf && IsInPlay() &&
+          !IsInSetPiece() && actualTime_ms >= nextChapeuDrill_ms) {
+        nextChapeuDrill_ms = actualTime_ms + drillEvery_ms;
+        const Vector3 forward(static_cast<float>(teams[1]->GetSide()), 0, 0);
+        const Vector3 spot(clamp(dribbler->GetPosition().coords[0], -25.0f, 25.0f),
+                           clamp(dribbler->GetPosition().coords[1], -15.0f, 15.0f), 0);
+        Player* defender = AI_GetClosestPlayer(teams[1].get(), spot, false, teams[1]->GetGoalie());
+        if (defender) {
+          dribbler->ResetPosition(spot, spot + forward * 5.0f);
+          defender->ResetPosition(spot + forward * 2.0f, spot);
+          ball->SetPosition(spot + forward * 0.45f + Vector3(0, 0, 0.11f));
+          ball->SetMomentum(forward * 0.5f);
+          teams[0]->SetLastTouchPlayer(dribbler, e_TouchType_Intentional_Nonkicked);
+          printf("[menu-smoke] chapeu drill: %s against %s\n",
+                 dribbler->GetPlayerData()->GetLastName().c_str(),
+                 defender->GetPlayerData()->GetLastName().c_str());
+        }
+      }
+    }
+
     bool t1goal = CheckForGoal(teams[0]->GetSide());
     bool t2goal = CheckForGoal(teams[1]->GetSide());
     if (t1goal)
       ballIsInGoal = true;
     if (t2goal)
       ballIsInGoal = true;
-    if (IsInPlay()) {
+    if (IsInPlay() && referee->IsShootoutActive()) {
+      // Shootout kicks do not change the match score.
+      if (t1goal || t2goal) {
+        referee->ShootoutBallInGoal(t1goal ? teams[1]->GetID() : teams[0]->GetID());
+        AddExcitementBoost(0.8f, 2500);
+      }
+    } else if (IsInPlay()) {
       if (t1goal) {
         matchData->SetGoalCount(teams[1]->GetID(), matchData->GetGoalCount(1) + 1);
         goalScored = true;
@@ -1552,6 +1624,12 @@ void Match::Put() {
     //}
     scoreboard->SetGoalCount(0, matchData->GetGoalCount(0));
     scoreboard->SetGoalCount(1, matchData->GetGoalCount(1));
+    if (matchData->HasShootout()) {
+      // "PEN 3-2" in place of the clock during and after the shootout.
+      scoreboard->SetTimeStr(Localization::GetInstance().Translate("ingame_pen_short") + " " +
+                             int_to_str(matchData->GetShootoutGoals(0)) + "-" +
+                             int_to_str(matchData->GetShootoutGoals(1)));
+    }
 
     bool toggleStats = false;
     {
@@ -2629,3 +2707,21 @@ missingAnims.at(i).timesMissed + someAnim.angleDifference) / (missingAnims.at(i)
   }
 }
 */
+
+void Match::RegisterFlick(Player* player) {
+  flickPlayer = player;
+  flickTime_ms = actualTime_ms;
+}
+
+void Match::NotifyBallTouch(Player* player) {
+  if (!flickPlayer || !player || actualTime_ms < flickTime_ms + 100)
+    return;  // nothing in flight, or this is the flick's own touch
+  const int teamID = flickPlayer->GetTeamID();
+  const bool kept = player->GetTeamID() == teamID;
+  matchData->AddFlick(teamID, kept);
+  if (GetConfiguration()->GetBool("debug", false))
+    printf("[skill] chapeu by %s: %s %s\n", flickPlayer->GetPlayerData()->GetLastName().c_str(),
+           kept ? (player == flickPlayer ? "collected by himself" : "kept by teammate") : "lost to",
+           kept ? "" : player->GetPlayerData()->GetLastName().c_str());
+  flickPlayer = nullptr;
+}

@@ -189,6 +189,25 @@ void HumanController::RequestCommand(PlayerCommandQueue& commandQueue) {
 
         commandQueue.push_back(command);
 
+      } else if (actionButton == e_ButtonFunction_HighPass &&
+                 hid->GetButton(e_ButtonFunction_Switch)) {
+        // Chapéu / lençol: L1 + high pass lifts the ball over the opponent in
+        // front; the player keeps control and runs round him to collect it.
+        PlayerCommand command;
+        command.desiredFunctionType = e_FunctionType_HighPass;
+        command.useDesiredMovement = false;
+        command.useDesiredLookAt = false;
+        command.modifier |= e_PlayerCommandModifier_Flick;
+        Vector3 direction = inputDirection.Get2D();
+        if (direction.GetLength() < 0.1f)
+          direction = player->GetDirectionVec().Get2D();
+        command.touchInfo.inputDirection = direction.GetNormalized(player->GetDirectionVec());
+        command.touchInfo.desiredDirection = command.touchInfo.inputDirection;
+        command.touchInfo.inputPower = 0.35f;
+        command.touchInfo.desiredPower = 0.35f;  // picks a short lofted touch animation
+        command.touchInfo.targetPlayer = nullptr;
+        commandQueue.push_back(command);
+
       } else if (actionButton == e_ButtonFunction_HighPass) {
         PlayerCommand command;
         command.desiredFunctionType = e_FunctionType_HighPass;
